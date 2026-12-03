@@ -570,15 +570,52 @@
             console.error(e); corpo.innerHTML = '<p class="fl-aviso">Não foi possível montar a ficha agora. Tente de novo em instantes.</p>';
         }
     }
+    function escreverRaioX(w, dados) {
+        w.document.open();
+        w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><base href="${document.baseURI}"><title>Raio-X climático do local – Clima Londrina</title>
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+            <style>${RX_CSS}</style></head><body>${raioX(dados.r, dados.foto, dados.end)}<script>window.onload=()=>setTimeout(()=>window.print(),600)<\/script></body></html>`);
+        w.document.close();
+    }
     function imprimir() {
         if (!ultimo) return;
         const w = window.open('', '_blank'); if (!w) { window.print(); return; }
-        w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><base href="${document.baseURI}"><title>Raio-X climático do local – Clima Londrina</title>
-            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
-            <style>${RX_CSS}</style></head><body>${raioX(ultimo.r, ultimo.foto, ultimo.end)}<script>window.onload=()=>setTimeout(()=>window.print(),600)<\/script></body></html>`);
-        w.document.close();
+        escreverRaioX(w, ultimo);
     }
+    // Raio-X direto, sem passar pela ficha: abre a janela já no clique (evita bloqueio de pop-up)
+    async function raioXDireto(lng, lat) {
+        const w = window.open('', '_blank');
+        if (w) w.document.write('<p style="font:16px Arial;padding:40px;color:#215c4c">Gerando o Raio-X climático do local… isso leva alguns segundos.</p>');
+        if (marcador) marcador.remove();
+        marcador = new mapboxgl.Marker({ color: '#c62828' }).setLngLat([lng, lat]).addTo(map);
+        try {
+            const [r, end] = await Promise.all([analisar(lng, lat), enderecoDe(lng, lat)]);
+            const foto = r.fora ? null : await fotoMapa(lng, lat);
+            ultimo = { r, foto, end };
+            if (w && !w.closed) escreverRaioX(w, ultimo); else { corpo.innerHTML = html(r, foto, end); dlg.showModal(); }
+        } catch (e) {
+            console.error(e);
+            if (w && !w.closed) w.document.body.innerHTML = '<p style="font:16px Arial;padding:40px">Não foi possível gerar o Raio-X agora. Tente de novo em instantes.</p>';
+        }
+    }
+    // Botões "Raio-X deste local" e "Ficha" em todos os balões do mapa
+    const addToOrig = mapboxgl.Popup.prototype.addTo;
+    mapboxgl.Popup.prototype.addTo = function (m) {
+        const res = addToOrig.call(this, m);
+        try {
+            const el = this.getElement && this.getElement(), ll = this.getLngLat && this.getLngLat();
+            const alvo = el && el.querySelector('.mapboxgl-popup-content');
+            if (alvo && ll && !alvo.querySelector('.fl-pop')) {
+                const d = document.createElement('div'); d.className = 'fl-pop';
+                d.innerHTML = '<button type="button" class="btn btn-solid btn-mini fl-pop-rx">📄 Raio-X deste local (PDF)</button><button type="button" class="btn btn-mini fl-pop-ficha">Ficha</button>';
+                d.querySelector('.fl-pop-rx').onclick = () => { this.remove(); raioXDireto(ll.lng, ll.lat); };
+                d.querySelector('.fl-pop-ficha').onclick = () => { this.remove(); gerar(ll.lng, ll.lat); };
+                alvo.appendChild(d);
+            }
+        } catch (e) { /* balão sem conteúdo */ }
+        return res;
+    };
     // Chamado pelo manipulador de clique do mapa (app.js) antes dos balões.
     window.fichaClique = (e) => { if (!modo) return false; gerar(e.lngLat.lng, e.lngLat.lat); return true; };
-    window.fichaLocal = { analisar, gerar, html, raioX, RX_CSS };
+    window.fichaLocal = { analisar, gerar, html, raioX, RX_CSS, raioXDireto };
 })();

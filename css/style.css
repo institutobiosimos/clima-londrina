@@ -635,3 +635,6 @@ table.ind tr.pos td { color: #1d6b3e; font-weight: 600; }
 .ficha-local-print .fl-mapa { max-height: 260px; }
 .ficha-local-print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 @media (max-width: 640px) { .fl-topo { grid-template-columns: 1fr; } .fl-tab td:nth-child(2) { width: 34%; } }
+
+.fl-pop { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--borda); }
+.fl-pop .btn { width: auto; flex: none; font-size: .78rem; padding: 5px 10px; }
