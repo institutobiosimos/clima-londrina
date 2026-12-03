@@ -81,6 +81,22 @@
         }
         return out;
     }
+    // Amostra pixels dentro de um polígono (até ~6 mil amostras). Devolve [{rgb, a}].
+    function noPoligono(R, feat) {
+        const bb = turf.bbox(feat), W = R.leste - R.oeste, H = R.norte - R.sul;
+        const x0 = Math.max(0, Math.floor((bb[0] - R.oeste) / W * R.w)), x1 = Math.min(R.w - 1, Math.ceil((bb[2] - R.oeste) / W * R.w));
+        const y0 = Math.max(0, Math.floor((R.norte - bb[3]) / H * R.h)), y1 = Math.min(R.h - 1, Math.ceil((R.norte - bb[1]) / H * R.h));
+        if (x1 < x0 || y1 < y0) return [];
+        const w = x1 - x0 + 1, h = y1 - y0 + 1, passo = Math.max(1, Math.ceil(Math.sqrt(w * h / 6000)));
+        cv.width = w; cv.height = h; cx.clearRect(0, 0, w, h); cx.drawImage(R.im, x0, y0, w, h, 0, 0, w, h);
+        const d = cx.getImageData(0, 0, w, h).data, out = [];
+        for (let j = 0; j < h; j += passo) for (let i = 0; i < w; i += passo) {
+            const lng = R.oeste + (x0 + i + 0.5) / R.w * W, lat = R.norte - (y0 + j + 0.5) / R.h * H;
+            if (!turf.booleanPointInPolygon([lng, lat], feat)) continue;
+            const k = (j * w + i) * 4; out.push({ rgb: [d[k], d[k + 1], d[k + 2]], a: d[k + 3] });
+        }
+        return out;
+    }
     const media = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
     const dentro = (pt, fc) => (fc.features || []).filter(f => f.geometry && /Polygon/.test(f.geometry.type) && turf.booleanPointInPolygon(pt, f));
 
@@ -150,6 +166,20 @@
         }
         // Impactos registrados num raio de 1 km
         if (imp) r.impactos = imp.features.map(f => ({ f, d: turf.distance(pt, f, { units: 'meters' }) })).filter(o => o.d <= 1000).sort((a, b) => a.d - b.d);
+        // Raio-X do setor censitário (quadras ao redor): estatísticas das imagens dentro do polígono
+        if (r.setor) {
+            const S = r.rxSetor = {}, f = r.setor;
+            try {
+                if (iHand) { const px = noPoligono(iHand, f); if (px.length) S.pctBaixo = Math.round(100 * px.filter(p => { const c = p.a > 20 ? maisProx(p.rgb, CL_HAND) : null; return c === 0 || c === 1; }).length / px.length); }
+                if (iLst) { const m = iLst.meta, v = noPoligono(iLst, f).filter(p => p.a > 20).map(p => idxPal(p.rgb, PAL_LST)).filter(i => i >= 0).map(i => m.min + i / (PAL_LST.length - 1) * (m.max - m.min)); if (v.length) S.lst = media(v); }
+                if (iNdvi) { const m = iNdvi.meta, v = noPoligono(iNdvi, f).filter(p => p.a > 20).map(p => idxPal(p.rgb, PAL_NDVI)).filter(i => i >= 0).map(i => m.min + i / (PAL_NDVI.length - 1) * (m.max - m.min)); if (v.length) { S.ndvi = media(v); S.pctVerde = Math.round(100 * v.filter(x => x >= 0.6).length / v.length); } }
+                if (iDecl) { const px = noPoligono(iDecl, f); if (px.length) S.pctIngreme = Math.round(100 * px.filter(p => p.a > 20 && (maisProx(p.rgb, CL_DECL) || 0) >= 3).length / px.length); }
+                if (iUso) { const px = noPoligono(iUso, f).filter(p => p.a > 20).map(p => maisProx(p.rgb, CL_USO)); if (px.length) { const c = {}; px.forEach(u => { if (u) c[u] = (c[u] || 0) + 1; }); S.uso = Object.entries(c).map(([k, n]) => [k, Math.round(100 * n / px.length)]).filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]); } }
+                S.areaHa = Math.round(turf.area(f) / 1e4 * 10) / 10;
+            } catch (e) { console.warn('raio-X do setor', e); }
+        }
+        // composição do uso do solo no entorno de 150 m
+        if (iUso) { const px = janela(iUso, lng, lat, 150); if (px) { const v = px.slice(1).filter(p => p.a > 20).map(p => maisProx(p.rgb, CL_USO)); const c = {}; v.forEach(u => { if (u) c[u] = (c[u] || 0) + 1; }); r.usoEntorno = Object.entries(c).map(([k, n]) => [k, Math.round(100 * n / Math.max(1, v.length))]).filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]); } }
         montarIndicadores(r); montarSolucoes(r);
         return r;
     }
@@ -281,6 +311,187 @@
         <p class="fl-fontes">Fontes: Prefeitura de Londrina (IPPUL), IBGE (Censo 2022), ANA, USGS/NASA, ESA/Copernicus, MapBiomas, ECMWF e registros do Instituto Biosimos. Processamento: Instituto Biosimos · institutobiosimos.org.br · (43) 99636-4826.</p>`;
     }
 
+    // ---------- Raio-X do local: parecer indicativo completo (PDF) ----------
+    // Medidas por tema em três frentes: projetos e obras, estudos aprofundados e monitoramento.
+    // Cada item: [texto, prazo indicativo, quem pode conduzir]
+    const PM = 'Prefeitura (obras e drenagem)', MA = 'Prefeitura (meio ambiente)', DC = 'Defesa Civil municipal', PL = 'Prefeitura (planejamento urbano)', SA = 'Saúde e assistência social', PR = 'Proprietários e produtores', EX = 'Instituições técnicas e de pesquisa';
+    const MEDIDAS = [
+        {
+            tema: 'Água', titulo: 'Alagamento e enxurrada', quando: (r, nv) => r.urbano && nv('Água') >= 2,
+            porque: r => `O local ${r.handPonto != null ? `fica em área baixa (${HAND_TXT[r.handPonto]})` : 'tem áreas baixas no entorno'}${r.pctBaixo != null ? `, com ${r.pctBaixo}% do entorno de 150 m até 2 m acima do córrego` : ''}${r.rxSetor && r.rxSetor.pctBaixo != null ? ` e ${r.rxSetor.pctBaixo}% do setor censitário nessa condição` : ''}. A água da microbacia converge para cá nas chuvas fortes.`,
+            projetos: [['Microdrenagem complementar: bocas de lobo, sarjetas e ligações onde a água empoça', 'Curto', PM],
+                ['Jardins de chuva, valas de infiltração e canteiros drenantes nas ruas a montante; pavimento permeável em calçadas e estacionamentos', 'Curto a médio', PM],
+                ['Retenção no fundo de vale: parque linear alagável ou bacia de detenção, com a faixa do córrego livre de ocupação', 'Médio a longo', PM + ' e ' + MA],
+                ['Incentivo a cisternas e áreas permeáveis nos lotes (reter a chuva na origem)', 'Médio', PL]],
+            estudos: [['Levantamento planialtimétrico da quadra e do entorno, com pontos de empoçamento', 'Curto', PM],
+                ['Cadastro e diagnóstico da rede pluvial existente: diâmetros, capacidade, assoreamento e lançamentos', 'Curto a médio', PM],
+                ['Estudo hidrológico e hidráulico da microbacia, com mancha de inundação para os períodos de retorno de projeto', 'Médio', EX],
+                ['Avaliação das edificações e acessos mais expostos (soleiras, garagens, muros)', 'Curto', DC]],
+            monitoramento: [['Pluviômetro na microbacia e régua ou sensor de nível no córrego', 'Curto', DC],
+                ['Registro de cada ocorrência com data, foto e altura da lâmina d’água', 'Contínuo', DC],
+                ['Vistoria e limpeza da rede antes da estação chuvosa (setembro a outubro)', 'Anual', PM]]
+        },
+        {
+            tema: 'Relevo', titulo: 'Encosta e erosão', quando: (r, nv) => r.urbano && nv('Relevo') >= 2,
+            porque: r => `A declividade no local é ${DECL_TXT[r.declClasse]}${r.rxSetor && r.rxSetor.pctIngreme ? `, e ${r.rxSetor.pctIngreme}% do setor tem relevo forte ondulado ou mais` : ''}. Em chuva intensa, a enxurrada ganha velocidade e pode desestabilizar cortes e aterros.`,
+            projetos: [['Drenagem superficial de encosta: canaletas, escadas d’água e dissipadores', 'Curto a médio', PM],
+                ['Revegetação com espécies de raiz profunda e proteção de taludes expostos', 'Curto', MA],
+                ['Contenções onde houver cortes ou aterros sem estabilidade comprovada', 'Médio', PM]],
+            estudos: [['Investigação geotécnica dos taludes (sondagem e análise de estabilidade)', 'Médio', EX],
+                ['Levantamento de cortes, aterros e lançamentos de água na encosta', 'Curto', PM]],
+            monitoramento: [['Inspeção após chuvas fortes: trincas, erosões, inclinação de muros e postes', 'Contínuo', DC]]
+        },
+        {
+            tema: 'Calor', titulo: 'Calor e cobertura vegetal', quando: (r, nv) => r.urbano && (nv('Calor') >= 2 || nv('Verde') >= 2),
+            porque: r => `A superfície ${r.lst != null && r.lstMediaUrbana != null ? `chega a cerca de ${fmt(r.lst, 1)} °C nas tardes de verão (${r.lst - r.lstMediaUrbana >= 0 ? '+' : ''}${fmt(r.lst - r.lstMediaUrbana, 1)} °C em relação à média urbana)` : 'tende a aquecer'}${r.ndvi != null ? ` e o índice de vegetação do entorno é ${fmt(r.ndvi, 2)}` : ''}. Pouca sombra e superfícies escuras acumulam calor e afetam a saúde de quem mora e circula ali.`,
+            projetos: [['Plano de arborização viária da quadra e do setor, com espécie adequada à calçada e à rede elétrica', 'Médio', MA],
+                ['Sombreamento de praças, pontos de ônibus, escolas e unidades de saúde', 'Curto a médio', PM],
+                ['Telhados claros ou verdes em prédios públicos; pavimentos e coberturas que esquentam menos', 'Médio', PM],
+                ['Canteiros maiores e solo vivo nas calçadas para as árvores crescerem', 'Médio', MA]],
+            estudos: [['Inventário arbóreo da quadra e do setor: espécies, porte, estado e espaço disponível para plantio', 'Curto a médio', MA],
+                ['Mapeamento de áreas livres e lotes públicos aptos a praças e bosques', 'Curto', PL]],
+            monitoramento: [['Sensores de temperatura e umidade em pontos representativos do setor', 'Médio', EX],
+                ['Atualização anual do índice de vegetação e da temperatura de superfície na plataforma', 'Anual', 'Instituto Biosimos'],
+                ['Alerta de calor para a população sensível nos dias extremos', 'Contínuo', SA]]
+        },
+        {
+            tema: 'Vento e ar', titulo: 'Ventilação e ar estagnado', quando: (r, nv) => r.urbano && (r.barreira || nv('Vento e ar') >= 3),
+            porque: r => `O potencial de ventilação no local é ${r.vent != null ? fmt(r.vent) + ' de 100' : 'baixo'}${r.barreira ? ', dentro de uma área de ar estagnado' : ''}${r.predMax ? `, com edificações de ${PRED_TXT[r.predMax]} no entorno` : ''}. O ar parado concentra calor e poluição.`,
+            projetos: [['Preservar e abrir espaços livres no sentido dos ventos predominantes; arborizar sem fechar a circulação do ar', 'Médio a longo', PL]],
+            estudos: [['Estudo de ventilação para novos empreendimentos e revisão de parâmetros urbanísticos (altura, recuos e afastamentos) no setor', 'Médio', PL]],
+            monitoramento: [['Medição de temperatura e qualidade do ar em dias de calor e de ar parado', 'Médio', EX]]
+        },
+        {
+            tema: 'Vento e ar', titulo: 'Canal de ventilação a proteger', quando: r => r.urbano && !!r.canal,
+            porque: r => `O local está no canal de ventilação ${r.canal.properties.Nome.replace(/^Canal – /, '')}, uma das faixas por onde o vento entra e refresca a cidade.`,
+            projetos: [['Manter áreas abertas e verdes ao longo do canal; evitar barreiras contínuas (muros e prédios em linha) no sentido do vento', 'Contínuo', PL]],
+            estudos: [['Diretrizes urbanísticas específicas para o canal no planejamento da cidade', 'Médio', PL]],
+            monitoramento: [['Acompanhar novas construções e a altura das edificações no canal', 'Anual', PL]]
+        },
+        {
+            tema: 'Vento e ar', titulo: 'Vendaval e queda de árvores', quando: r => r.urbano,
+            porque: r => `Vendaval é o desastre mais frequente em Londrina (56 dos 95 registrados de 2015 a 2025, segundo o MPC-PR)${(r.impactos || []).some(o => /árvore|Vendaval/.test(o.f.properties.tipo)) ? ', e há registro de queda de árvore ou vendaval perto deste local' : ''}. Prevenir a queda custa menos que atender a ocorrência.`,
+            projetos: [['Poda técnica e preventiva antes da estação de temporais; substituição planejada das árvores de alto risco', 'Curto', MA],
+                ['Ancoragem de coberturas e contraventamento em escolas, unidades de saúde e galpões públicos do setor', 'Médio', PM],
+                ['Proteção ou enterramento de redes nos trechos com mais queda de árvores', 'Longo', 'Concessionárias e Prefeitura']],
+            estudos: [['Inventário com avaliação de risco árvore a árvore nas ruas do setor', 'Curto', MA],
+                ['Vistoria das coberturas dos prédios públicos do setor', 'Curto', PM]],
+            monitoramento: [['Registro georreferenciado de quedas de árvores, destelhamentos e falta de energia', 'Contínuo', DC]]
+        },
+        {
+            tema: 'Pessoas', titulo: 'População sensível', quando: (r, nv) => nv('Pessoas') >= 3,
+            porque: r => { const p = r.setor.properties; return `O setor tem ${fmt(p['População (Censo 2022)'])} moradores, ${fmt(p['População sensível ao calor (%)'], 1)}% deles crianças pequenas ou idosos${p['Moradores em áreas baixas sujeitas a alagamento (estimativa)'] ? `, e cerca de ${fmt(p['Moradores em áreas baixas sujeitas a alagamento (estimativa)'])} vivem em áreas baixas` : ''}. Os mesmos eventos causam mais dano a essas pessoas.`; },
+            projetos: [['Pontos de acolhimento e refrigeração em equipamentos públicos nos dias de calor extremo', 'Curto', SA]],
+            estudos: [['Cadastro das famílias mais vulneráveis em área de risco, com a assistência social e as unidades de saúde', 'Curto', SA],
+                ['Plano de contingência do setor: rotas, abrigos e responsáveis', 'Curto', DC]],
+            monitoramento: [['Alerta antecipado (calor, chuva forte e vento) por mensagem aos moradores e agentes de saúde', 'Contínuo', DC]]
+        },
+        {
+            tema: 'Campo', titulo: 'Solo e água no campo', quando: (r, nv) => !r.urbano,
+            porque: r => r.rural ? `A microbacia rural tem vulnerabilidade ${r.rural.properties['Vulnerabilidade climática'].toLowerCase()}, com ${fmt(r.rural.properties['Vegetação nativa (%)'], 1)}% de vegetação nativa e ${fmt(r.rural.properties['Relevo ondulado ou mais (≥ 8%) (%)'], 1)}% de relevo ondulado ou mais.` : 'Área rural com relevo e uso do solo que pedem conservação.',
+            projetos: [['Terraços e curvas de nível dimensionados, plantio direto e solo sempre coberto', 'Curto a médio', PR],
+                ['Recomposição de matas ciliares e proteção de nascentes', 'Médio', PR],
+                ['Pequenos reservatórios e irrigação eficiente; quebra-ventos com árvores', 'Médio', PR]],
+            estudos: [['Levantamento planialtimétrico e plano de conservação do solo da propriedade', 'Curto', PR],
+                ['Diagnóstico das nascentes, das áreas de preservação e da regularidade ambiental', 'Curto', PR]],
+            monitoramento: [['Pluviômetro na propriedade e registro de perdas por evento', 'Contínuo', PR],
+                ['Calendário de plantio pelo zoneamento de risco climático', 'Anual', PR]]
+        }
+    ];
+    function raioX(r, foto, endereco) {
+        if (r.fora) return html(r, foto, endereco);
+        const nv = t => Math.max(0, ...r.ind.filter(i => i.tema === t).map(i => i.nivel));
+        const altos = r.ind.filter(i => i.nivel === 3), medios = r.ind.filter(i => i.nivel === 2);
+        const prioGeral = altos.length >= 2 ? 3 : (altos.length === 1 || medios.length >= 2) ? 2 : 1;
+        const S = r.rxSetor || {}, B = r.bairroCalor ? r.bairroCalor.properties : null, P = r.setor ? r.setor.properties : null;
+        const num = (v, c = 0, suf = '') => v == null ? '–' : fmt(v, c) + suf;
+        const dif = v => v == null || r.lstMediaUrbana == null ? '' : ` (${v - r.lstMediaUrbana >= 0 ? '+' : ''}${fmt(v - r.lstMediaUrbana, 1)})`;
+        const usoTxt = u => u && u.length ? u.slice(0, 3).map(([k, n]) => `${k} ${n}%`).join(', ') : '–';
+        const codigo = `RX-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.abs(Math.round(r.lat * 1e4))}${Math.abs(Math.round(r.lng * 1e4))}`;
+        const linhas = [
+            ['Áreas baixas (até 2 m acima do córrego)', num(r.pctBaixo, 0, '%'), num(S.pctBaixo, 0, '%'), '–'],
+            ['Temperatura da superfície no verão (°C)', r.lst != null ? `≈ ${fmt(r.lst, 1)}${dif(r.lst)}` : '–', S.lst != null ? `≈ ${fmt(S.lst, 1)}${dif(S.lst)}` : '–', B ? `${fmt(B['Temperatura média da superfície (°C)'], 1)} (${B['Diferença para a média urbana (°C)'] >= 0 ? '+' : ''}${fmt(B['Diferença para a média urbana (°C)'], 1)})` : '–'],
+            ['Índice de vegetação (0 a 1)', num(r.ndvi, 2), num(S.ndvi, 2), B ? fmt(B['Vegetação (NDVI médio)'], 2) : '–'],
+            ['Vegetação densa', num(r.pctVerde, 0, '%'), num(S.pctVerde, 0, '%'), B ? fmt(B['Área com vegetação densa (%)']) + '%' : '–'],
+            ['Relevo forte ondulado ou mais (≥ 20%)', r.declClasse != null ? DECL_TXT[r.declClasse] : '–', num(S.pctIngreme, 0, '%'), '–'],
+            ['Uso do solo predominante', usoTxt(r.usoEntorno), usoTxt(S.uso), '–'],
+            ['Potencial de ventilação (0 a 100)', num(r.vent), '–', '–'],
+            ['Edificações mais altas', r.predMax != null ? PRED_TXT[r.predMax] : '–', '–', '–'],
+            ['Ranking de calor', '–', '–', B ? B['Ranking de calor'] : '–']];
+        const pessoas = P ? [['População (Censo 2022)', fmt(P['População (Censo 2022)'])], ['Crianças até 4 anos', fmt(P['Crianças até 4 anos'])], ['Pessoas com 60 anos ou mais', fmt(P['Pessoas com 60 anos ou mais'])],
+            ['População sensível ao calor', fmt(P['População sensível ao calor (%)'], 1) + '%'], ['Densidade', fmt(P['Densidade (hab/ha)'], 1) + ' hab/ha'],
+            ['Moradores em áreas baixas (estimativa)', P['Moradores em áreas baixas sujeitas a alagamento (estimativa)'] != null ? fmt(P['Moradores em áreas baixas sujeitas a alagamento (estimativa)']) : '–'],
+            ['Prioridade climática do setor', P['Prioridade climática'] || '–']] : [];
+        const temas = MEDIDAS.filter(m => { try { return m.quando(r, nv); } catch (e) { return false; } })
+            .map(m => ({ ...m, nivel: m.titulo === 'Vendaval e queda de árvores' ? Math.max(2, (r.impactos || []).some(o => o.d <= 500 && /árvore|Vendaval/.test(o.f.properties.tipo)) ? 3 : 2) : m.titulo === 'Canal de ventilação a proteger' ? 1 : (nv(m.tema) || 2) }))
+            .sort((a, b) => b.nivel - a.nivel);
+        const plano = []; temas.forEach(m => [['projetos', 'Projeto e obra'], ['estudos', 'Estudo'], ['monitoramento', 'Monitoramento']].forEach(([k, tipo]) => m[k].forEach(([t, prazo, quem]) => plano.push({ t, tipo, prazo, quem, nivel: m.nivel, tema: m.tema }))));
+        const ordPrazo = p => /^Curto/.test(p) ? 0 : /^Médio/.test(p) ? 1 : /^Longo/.test(p) ? 2 : 3;
+        plano.sort((a, b) => b.nivel - a.nivel || ordPrazo(a.prazo) - ordPrazo(b.prazo));
+        const loc = [['Endereço aproximado', endereco], ['Bairro', r.bairro && r.bairro.properties.nome], ['Região', r.regiao && r.regiao.properties.nome],
+            ['Microbacia', r.microbacia && r.microbacia.properties.nome], ['Setor censitário', P ? `${P['Setor censitário']}${S.areaHa ? ` (${fmt(S.areaHa, 1)} ha)` : ''}` : null],
+            ['Área', r.urbano ? `Urbana (perímetro ${r.perimetro})` : 'Rural'], ['Coordenadas', `${r.lat.toFixed(5)}, ${r.lng.toFixed(5)}`]].filter(x => x[1]);
+        const lista = (arr) => `<ul>${arr.map(([t, prazo]) => `<li>${esc(t)} <span class="rx-prazo">${esc(prazo)}</span></li>`).join('')}</ul>`;
+        return `
+        <header class="rx-cab"><img src="logo.png" alt=""><div><p class="rx-sup">Instituto Biosimos · Plataforma Clima Londrina</p><h1>Raio-X climático do local</h1><p>Parecer indicativo de atenção e medidas · ${hoje()} · ${codigo}</p></div></header>
+        <section class="rx-sec"><h2>1. Identificação da área</h2>
+            <div class="rx-dois">${foto ? `<img class="rx-mapa" src="${foto}" alt="Mapa do local">` : ''}<dl class="rx-dl">${loc.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
+            <p class="rx-obs">Escalas analisadas: entorno de 150 m do ponto (quadra), setor censitário (conjunto de quadras do Censo 2022) e bairro.</p></section>
+        <section class="rx-sec"><h2>2. Síntese</h2>
+            <p class="rx-prio" style="border-color:${COR[prioGeral]}"><b style="color:${COR[prioGeral]}">Prioridade geral: ${['', 'baixa', 'média', 'alta'][prioGeral]}</b> · ${altos.length} ${altos.length === 1 ? 'ponto' : 'pontos'} de atenção alta e ${medios.length} de atenção média.</p>
+            ${altos.length || medios.length ? `<ul class="rx-sint">${[...altos, ...medios].map(i => `<li><i style="background:${COR[i.nivel]}"></i><b>${esc(i.titulo)}:</b> ${esc(i.valor)}</li>`).join('')}</ul>` : '<p>Nenhum ponto de atenção alto ou médio nas camadas atuais.</p>'}
+            ${r.uso === 'Água' ? '<p class="rx-obs">O ponto fica sobre água (lago ou rio). Para avaliar ocupação e obras, gere o raio-X de um ponto na margem.</p>' : ''}</section>
+        <section class="rx-sec"><h2>3. Raio-X em três escalas</h2>
+            <table class="rx-tab"><thead><tr><th>Indicador</th><th>Entorno (150 m)</th><th>Setor censitário</th><th>Bairro</th></tr></thead>
+            <tbody>${linhas.map(l => `<tr>${l.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>
+            <p class="rx-obs">Temperatura: diferença em °C em relação à média da área urbana. Valores aproximados, derivados das camadas da plataforma.</p>
+            ${pessoas.length ? `<h3>Pessoas no setor censitário</h3><table class="rx-tab rx-tab2"><tbody>${pessoas.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : ''}
+            ${!r.urbano && r.rural ? `<h3>Microbacia rural</h3><table class="rx-tab rx-tab2"><tbody>${['Vulnerabilidade climática', 'Ranking', 'Índice (0–100)', 'Área rural na microbacia (ha)', 'Vegetação nativa (%)', 'Uso agropecuário (%)', 'Relevo ondulado ou mais (≥ 8%) (%)', 'Relevo forte ondulado (≥ 20%) (%)', 'Várzeas – até 2 m acima do córrego (%)'].filter(k => r.rural.properties[k] != null).map(k => `<tr><th>${esc(k)}</th><td>${esc(typeof r.rural.properties[k] === 'number' ? fmt(r.rural.properties[k], 1) : r.rural.properties[k])}</td></tr>`).join('')}</tbody></table>` : ''}</section>
+        <section class="rx-sec"><h2>4. Diagnóstico por tema</h2>
+            <table class="rx-tab rx-diag"><tbody>${r.ind.map(i => `<tr><td class="rx-nv"><i style="background:${COR[i.nivel]}"></i></td><th>${esc(i.titulo)}<br><small>${NOME_NV[i.nivel]}</small></th><td><b>${esc(i.valor)}</b><br>${esc(i.texto)}</td></tr>`).join('')}</tbody></table></section>
+        <section class="rx-sec"><h2>5. Medidas e correções sugeridas</h2>
+            <p class="rx-obs">Cada tema traz três frentes: projetos e obras para corrigir, estudos aprofundados para dimensionar e monitoramento para acompanhar o resultado. Os prazos são indicativos.</p>
+            ${temas.map((m, k) => `<div class="rx-tema"><h3><span style="background:${COR[m.nivel]}">${k + 1}</span>${esc(m.titulo)}</h3><p>${esc(m.porque(r))}</p>
+                <div class="rx-tres"><div><h4>Projetos e obras</h4>${lista(m.projetos)}</div><div><h4>Estudos aprofundados</h4>${lista(m.estudos)}</div><div><h4>Monitoramento</h4>${lista(m.monitoramento)}</div></div></div>`).join('')}</section>
+        <section class="rx-sec"><h2>6. Plano de ação consolidado</h2>
+            <table class="rx-tab rx-plano"><thead><tr><th>#</th><th>Ação</th><th>Tipo</th><th>Prioridade</th><th>Prazo</th><th>Quem pode conduzir</th></tr></thead>
+            <tbody>${plano.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(a.t)}</td><td>${esc(a.tipo)}</td><td><i style="background:${COR[a.nivel]}"></i>${['', 'Baixa', 'Média', 'Alta'][a.nivel]}</td><td>${esc(a.prazo)}</td><td>${esc(a.quem)}</td></tr>`).join('')}</tbody></table></section>
+        <section class="rx-sec"><h2>7. Próximos passos recomendados</h2>
+            <ol><li>Validar este raio-X em vistoria técnica de campo, com registro fotográfico.</li>
+            <li>Priorizar os estudos indicados para dimensionar as obras com responsável técnico.</li>
+            <li>Incluir as ações no planejamento e no orçamento (plano de ação climática, plano plurianual e captação de recursos).</li>
+            <li>Instalar o monitoramento e gerar novo raio-X a cada ano para medir o resultado.</li></ol></section>
+        <section class="rx-sec rx-fim"><h2>8. Natureza do documento, limitações e fontes</h2>
+            <p><b>Parecer indicativo.</b> Este raio-X cruza bases públicas na escala do entorno, do setor censitário e do bairro, não do lote. Ele aponta prioridades e caminhos técnicos, mas não é laudo, não tem responsável técnico e não substitui vistoria, projeto, os alertas da Defesa Civil nem o mapeamento oficial de áreas de risco. Os valores são aproximados e dependem da resolução das bases. Em emergência, ligue 199 (Defesa Civil) ou 193 (Bombeiros).</p>
+            <p>Fontes: Prefeitura de Londrina (IPPUL), IBGE (Censo 2022), ANA, USGS/NASA, ESA/Copernicus, MapBiomas, ECMWF, MPC-PR e registros do Instituto Biosimos. Processamento e análise: Instituto Biosimos · institutobiosimos.org.br · (43) 99636-4826.</p></section>`;
+    }
+    const RX_CSS = `
+        body{font:11.5px/1.45 'IBM Plex Sans',Inter,Arial,sans-serif;color:#1d2a22;margin:0}
+        @page{size:A4;margin:14mm 13mm}
+        h1,h2,h3,h4{font-family:'Barlow Condensed',Arial,sans-serif;color:#133d30;margin:0}
+        .rx-cab{display:flex;gap:14px;align-items:center;border-bottom:4px solid #215c4c;padding-bottom:10px;margin-bottom:14px}
+        .rx-cab img{height:56px}.rx-cab h1{font-size:28px;line-height:1.05}.rx-cab p{margin:2px 0;color:#5d6b62}.rx-sup{text-transform:uppercase;letter-spacing:.08em;font-size:10px;color:#2f7d3a!important;font-weight:600}
+        .rx-sec{margin-bottom:14px}.rx-sec h2{font-size:18px;border-bottom:1px solid #d8dfd9;padding-bottom:3px;margin-bottom:8px}.rx-sec h3{font-size:15px;margin:10px 0 5px}
+        .rx-dois{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.rx-mapa{width:100%;border-radius:6px}
+        .rx-dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0}.rx-dl dt{color:#5d6b62}.rx-dl dd{margin:0;font-weight:600}
+        .rx-obs{color:#5d6b62;font-size:10.5px;margin:6px 0}
+        .rx-prio{border-left:5px solid;padding:6px 10px;background:#f6f7f4;margin:0 0 6px;font-size:13px}
+        .rx-sint{list-style:none;padding:0;margin:0}.rx-sint li{margin:2px 0}
+        i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+        .rx-tab{width:100%;border-collapse:collapse;font-size:11px}.rx-tab th,.rx-tab td{border-bottom:1px solid #e6ebe7;padding:4px 6px;text-align:left;vertical-align:top}
+        .rx-tab thead th{background:#133d30;color:#fff;font-weight:600}.rx-tab tbody th{font-weight:600;width:30%}
+        .rx-tab2{width:70%}.rx-diag th{width:24%}.rx-diag small{color:#5d6b62;font-weight:400}.rx-nv{width:14px}
+        .rx-tema{border:1px solid #e1e6e2;border-radius:6px;padding:8px 10px;margin-bottom:8px;break-inside:avoid}
+        .rx-tema h3{display:flex;align-items:center;gap:8px;margin:0 0 4px}.rx-tema h3 span{color:#fff;border-radius:4px;padding:0 7px;font-size:13px}
+        .rx-tema>p{margin:0 0 6px}
+        .rx-tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.rx-tres h4{font-size:13px;color:#2f7d3a;margin-bottom:2px}
+        .rx-tres ul{margin:0;padding-left:15px}.rx-tres li{margin-bottom:3px}
+        .rx-prazo{display:inline-block;background:#eef2ee;color:#3d4d43;border-radius:3px;padding:0 4px;font-size:9.5px;white-space:nowrap}
+        .rx-plano td:first-child{width:18px;color:#5d6b62}.rx-plano{font-size:10.5px}
+        .rx-fim p{font-size:10.5px;color:#3d4d43}
+        tr,li{break-inside:avoid}
+        *{-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
+
     // ---------- foto do mapa no ponto ----------
     function fotoMapa(lng, lat) {
         return new Promise(ok => {
@@ -314,7 +525,7 @@
     const dlg = document.createElement('dialog'); dlg.id = 'fichaDialog'; dlg.className = 'ficha-local-dialog';
     dlg.innerHTML = `<header><h2>Ficha do local</h2><button type="button" class="close" aria-label="Fechar">×</button></header>
         <div class="fl-corpo" id="flCorpo"></div>
-        <footer><button type="button" class="btn" id="flNova">Escolher outro local</button><button type="button" class="btn btn-solid" id="flPdf">Imprimir ou salvar em PDF</button></footer>`;
+        <footer><button type="button" class="btn" id="flNova">Escolher outro local</button><button type="button" class="btn btn-solid" id="flPdf">Raio-X completo em PDF</button></footer>`;
     document.body.appendChild(dlg);
     const corpo = dlg.querySelector('#flCorpo');
     dlg.querySelector('.close').onclick = () => dlg.close();
@@ -360,14 +571,14 @@
         }
     }
     function imprimir() {
+        if (!ultimo) return;
         const w = window.open('', '_blank'); if (!w) { window.print(); return; }
-        const css = [...document.styleSheets].map(s => { try { return [...s.cssRules].filter(c => /(^|\s|,)\.?(fl-|ficha-local)/.test(c.selectorText || '')).map(c => c.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
-        w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><base href="${document.baseURI}"><title>Ficha do local – Clima Londrina</title>
-            <style>body{font:13px/1.45 Inter,Arial,sans-serif;color:#1d2a22;margin:24px;} @page{size:A4;margin:14mm} ${css}</style></head>
-            <body class="ficha-local-print">${corpo.innerHTML}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+        w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><base href="${document.baseURI}"><title>Raio-X climático do local – Clima Londrina</title>
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+            <style>${RX_CSS}</style></head><body>${raioX(ultimo.r, ultimo.foto, ultimo.end)}<script>window.onload=()=>setTimeout(()=>window.print(),600)<\/script></body></html>`);
         w.document.close();
     }
     // Chamado pelo manipulador de clique do mapa (app.js) antes dos balões.
     window.fichaClique = (e) => { if (!modo) return false; gerar(e.lngLat.lng, e.lngLat.lat); return true; };
-    window.fichaLocal = { analisar, gerar, html };
+    window.fichaLocal = { analisar, gerar, html, raioX, RX_CSS };
 })();
