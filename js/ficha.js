@@ -8,6 +8,14 @@
 // Depende de: map, esc, fmt (app.js), turf, mapboxgl.
 // ============================================================================
 (function () {
+    // Fase de teste interno: a ficha só aparece com ?ficha=interno no endereço
+    // (fica lembrado neste navegador). ?ficha=off desliga.
+    try {
+        const q = new URLSearchParams(location.search).get('ficha');
+        if (q === 'interno') localStorage.setItem('fichaInterno', '1');
+        if (q === 'off') localStorage.removeItem('fichaInterno');
+        if (localStorage.getItem('fichaInterno') !== '1' && q !== 'interno') return;
+    } catch (e) { if (!/[?&]ficha=interno/.test(location.search)) return; }
     const ARQ = {
         img: {
             hand: 'data/alagamento/hand.json', decl: 'data/alagamento/declividade.json',
