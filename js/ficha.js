@@ -205,7 +205,7 @@
         if (r.declClasse != null) {
             const c = r.declClasse, nivel = c >= 3 ? 3 : c === 2 ? 2 : 1;
             I('Relevo', r.urbano ? 'Encosta e erosão' : 'Erosão do solo', nivel, `Declividade: ${DECL_TXT[c]}`,
-                c >= 3 ? 'Terreno íngreme: chuva forte arrasta solo e pode instabilizar cortes e aterros.' : c === 2 ? 'Terreno ondulado: a enxurrada ganha velocidade sem cobertura e contenção.' : 'Terreno plano ou suave: risco baixo de erosão pela declividade.');
+                c >= 3 ? 'Terreno íngreme: chuva forte arrasta solo e pode instabilizar cortes e aterros.' : c === 2 ? 'Terreno ondulado: a enxurrada ganha velocidade sem cobertura e contenção.' : c === 1 ? 'Terreno com pouca inclinação: risco baixo de erosão.' : 'Terreno plano: risco baixo de erosão.');
         }
         // Calor
         if (r.lst != null && r.lstMediaUrbana != null) {
@@ -242,8 +242,8 @@
         // Campo
         if (!r.urbano && r.rural) {
             const p = r.rural.properties, v = p['Vulnerabilidade climática'], nivel = v === 'Alta' ? 3 : v === 'Média' ? 2 : 1;
-            I('Campo', 'Microbacia rural', nivel, `Vulnerabilidade ${v.toLowerCase()} (${p.Ranking})`,
-                `${fmt(p['Vegetação nativa (%)'], 1)}% de vegetação nativa, ${fmt(p['Uso agropecuário (%)'], 1)}% de uso agropecuário e ${fmt(p['Relevo ondulado ou mais (≥ 8%) (%)'], 1)}% de relevo ondulado ou mais.${r.uso ? ` Uso no ponto: ${r.uso.toLowerCase()}.` : ''}`);
+            I('Campo', 'Microbacia rural', nivel, `Vulnerabilidade ${v.toLowerCase()} entre as microbacias de Londrina (${p.Ranking})`,
+                `Comparação entre as microbacias rurais do município, não uma medida absoluta de risco. ${fmt(p['Vegetação nativa (%)'], 1)}% de vegetação nativa, ${fmt(p['Uso agropecuário (%)'], 1)}% de uso agropecuário e ${fmt(p['Relevo ondulado ou mais (≥ 8%) (%)'], 1)}% de relevo ondulado ou mais.${r.uso ? ` Uso no ponto: ${r.uso.toLowerCase()}.` : ''}`);
         }
         // Histórico
         const n = (r.impactos || []).length;
@@ -257,7 +257,13 @@
         const S = (tema, prio, acao, onde, prazo) => r.sol.push({ tema, prio, acao, onde, prazo });
         const agua = nv('Água'), relevo = nv('Relevo'), calor = nv('Calor'), verde = nv('Verde'), vento = nv('Vento e ar'), pessoas = nv('Pessoas'), campo = nv('Campo');
         const temImp = (t, raio = 500) => (r.impactos || []).some(o => o.f.properties.tipo === t && o.d <= raio);
-        if (r.urbano) {
+        // Mata junto ao córrego dentro do perímetro urbano: a orientação é conservar, não fazer obra.
+        const mataCiliar = r.ndvi != null && r.ndvi >= 0.6 && r.distCorrego != null && r.distCorrego <= 50;
+        if (r.urbano && mataCiliar) {
+            S('Água', 3, 'Conservar a mata da beira do córrego: não ocupar, não aterrar e não cortar a vegetação. Ela segura a enxurrada e protege as margens.', r.microbacia ? r.microbacia.properties.nome : 'Margens do córrego', 'Contínuo');
+            if (relevo === 3) S('Relevo', 3, 'Não abrir cortes e aterros na encosta; manter o solo coberto.', 'Encosta do entorno', 'Contínuo');
+            if (temImp('Queda de árvore') || temImp('Vendaval')) S('Vento e ar', 2, 'Árvores junto a casas e vias: pedir avaliação de risco à Prefeitura antes de qualquer poda ou corte.', 'Divisas com áreas ocupadas', 'Curto');
+        } else if (r.urbano) {
             if (agua === 3) {
                 S('Água', 3, 'Reter e infiltrar a chuva antes que ela chegue aqui: jardins de chuva, pavimento permeável e cisternas nos lotes; valas de infiltração e canteiros drenantes nas ruas a montante.', 'Lotes e ruas da microbacia', 'Curto a médio');
                 S('Água', 3, 'Dar espaço ao córrego: manter a faixa marginal livre de ocupação e avaliar parque alagável ou bacia de detenção no fundo de vale.', r.microbacia ? r.microbacia.properties.nome : 'Fundo de vale', 'Médio a longo');
@@ -308,7 +314,7 @@
         <h3>O que tratar neste local</h3>
         <ol class="fl-sol">${r.sol.map(s => `<li><span class="fl-tag" style="background:${COR[s.prio]}">${esc(s.tema)}</span> ${esc(s.acao)}<br><small>Onde: ${esc(s.onde)} · Prazo indicativo: ${esc(s.prazo)}</small></li>`).join('')}</ol>
         <p class="fl-nota"><b>Caráter indicativo.</b> Esta ficha cruza bases públicas na escala do entorno (quadra, bairro e microbacia), não do lote. Ela aponta prioridades e não substitui vistoria, projeto com responsável técnico, os alertas da Defesa Civil nem o mapeamento oficial de áreas de risco. Em emergência, ligue 199 (Defesa Civil) ou 193 (Bombeiros).</p>
-        <p class="fl-fontes">Fontes: Prefeitura de Londrina (IPPUL), IBGE (Censo 2022), ANA, USGS/NASA, ESA/Copernicus, MapBiomas, ECMWF e registros do Instituto Biosimos. Processamento: Instituto Biosimos · institutobiosimos.org.br · (43) 99636-4826.</p>`;
+        <p class="fl-fontes">Bases: calor e vegetação por satélite Landsat (verões recentes), uso do solo MapBiomas 2023, relevo Copernicus (30 m), população do Censo 2022 e impactos registrados até a data da ficha. Fontes: Prefeitura de Londrina (IPPUL), IBGE, ANA, USGS/NASA, ESA/Copernicus, MapBiomas, ECMWF e registros do Instituto Biosimos. Processamento: Instituto Biosimos · institutobiosimos.org.br · (43) 99636-4826.</p>`;
     }
 
     // ---------- Raio-X do local: parecer indicativo completo (PDF) ----------
