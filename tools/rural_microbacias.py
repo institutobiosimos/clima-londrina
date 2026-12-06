@@ -22,7 +22,7 @@ cls[(rgb[..., 3] > 0) & (cls == 0)] = 3
 uso = np.zeros((H, W), 'uint8')
 reproject(cls, uso, src_transform=tfb(w0, s0, e0, n0, cls.shape[1], cls.shape[0]), src_crs='EPSG:4326', dst_transform=tr, dst_crs=crs, resampling=Resampling.nearest)
 NATIVA = {1}; AGRO = {2}; PASTO = set()
-mun = shape(json.load(open('data/base/municipio_londrina.geojson'))['features'][0]['geometry']).buffer(0)
+mun = shape(json.load(open(os.environ.get('MUNICIPIO', 'data/base/municipio_londrina.geojson')))['features'][0]['geometry']).buffer(0)
 per = None
 for f in json.load(open('data/base/perimetros_urbanos.geojson'))['features']:
     g = shape(f['geometry']).buffer(0); per = g if per is None else per.union(g)

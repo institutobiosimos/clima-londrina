@@ -1,6 +1,7 @@
 """ZARC – Zoneamento Agrícola de Risco Climático (MAPA, dados abertos): baixa as tábuas de risco de todas as safras
 e guarda só as linhas de Londrina (IBGE 4113700) em data/zarc/bruto/<safra>.csv. Depois resume em data/zarc/zarc_londrina.json."""
 import json, os, re, csv, io, urllib.request, gzip, sys
+COD = os.environ.get('COD_IBGE', '4113700'); NOME = os.environ.get('CIDADE_NOME', 'Londrina')
 os.makedirs('data/zarc/bruto', exist_ok=True)
 UA = {'User-Agent': 'clima-londrina-biosimos'}
 API = 'https://dados.agricultura.gov.br/api/3/action/package_show?id=6d3d141c-885e-41a4-ab7f-dc8ff323b96f'
@@ -21,7 +22,7 @@ for r in pkg['resources']:
             out.write(cab)
             for linha in txt:
                 n += 1
-                if ';4113700;' in linha: out.write(linha); k += 1
+                if ';' + COD + ';' in linha: out.write(linha); k += 1
         print(safra, 'linhas', n, 'Londrina', k, '| cabeçalho:', cab.strip()[:400], flush=True)
     except Exception as e:
         print(safra, 'ERRO', e, flush=True)
@@ -37,7 +38,7 @@ CICLO = {'20': 'Grupo I (precoce)', '21': 'Grupo II (médio)', '22': 'Grupo III 
 atual, hist = {}, {c: [] for c in CULT}
 for f in sorted(glob.glob('data/zarc/bruto/*.csv')):
     safra = os.path.basename(f)[:9].replace('-', '/')
-    R = [r for r in csv.DictReader(open(f, encoding='utf-8-sig'), delimiter=';') if r['geocodigo'] == '4113700']
+    R = [r for r in csv.DictReader(open(f, encoding='utf-8-sig'), delimiter=';') if r['geocodigo'] == COD]
     for c in CULT:
         rr = [r for r in R if norm(r['Nome_cultura']) == c]
         if not rr: continue
@@ -47,6 +48,6 @@ for f in sorted(glob.glob('data/zarc/bruto/*.csv')):
         atual[c] = {'safra': safra, 'portaria': rr[0]['Portaria'].replace('_', ' '),
                     'linhas': [{'ciclo': CICLO.get(r['Cod_Ciclo'], r['Cod_Ciclo']), 'solo': SOLO.get(r['Cod_Solo'], r['Cod_Solo']),
                                 'nm': f"NM{r['Cod_NM']}" if r['Cod_NM'] not in ('', '0') else '', 'dec': dec(r)} for r in rr]}
-json.dump({'municipio': 'Londrina (PR)', 'fonte': 'MAPA – Zoneamento Agrícola de Risco Climático (ZARC), tábuas de risco – dados abertos',
+json.dump({'municipio': NOME + ' (PR)', 'fonte': 'MAPA – Zoneamento Agrícola de Risco Climático (ZARC), tábuas de risco – dados abertos',
            'culturas': atual, 'historico': hist}, open('data/zarc/zarc_londrina.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('resumo', {c: v['safra'] for c, v in atual.items()})

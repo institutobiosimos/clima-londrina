@@ -1,7 +1,7 @@
 """Série climática de Londrina (reanálise ERA5 via Open-Meteo, CC BY 4.0) -> data/clima/*.json
 Indicadores anuais: temperatura média, dias de calor, chuva total, chuvas extremas, rajadas de vento; rosa dos ventos."""
 import json, urllib.request, datetime, math, statistics, os
-LAT, LON = -23.31, -51.16
+LAT, LON = float(os.environ.get('LAT', '-23.31')), float(os.environ.get('LON', '-51.16'))
 hoje = datetime.date.today(); fim = datetime.date(hoje.year - 1, 12, 31)
 url = ('https://archive-api.open-meteo.com/v1/archive?latitude=%s&longitude=%s&start_date=1981-01-01&end_date=%s'
        '&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,et0_fao_evapotranspiration'
@@ -46,7 +46,7 @@ def tendencia(campo):
     return round(b * 10, 2)   # por década
 def media(campo, a0, a1): v = [s[campo] for s in serie if a0 <= s['ano'] <= a1]; return round(sum(v) / len(v), 1)
 ult = serie[-1]['ano']
-resumo = {'periodo': f"{serie[0]['ano']}–{ult}", 'fonte': 'ERA5 (ECMWF/Copernicus) via Open-Meteo – célula de ~25 km sobre Londrina',
+resumo = {'periodo': f"{serie[0]['ano']}–{ult}", 'fonte': 'ERA5 (ECMWF/Copernicus) via Open-Meteo – célula de ~25 km sobre ' + os.environ.get('CIDADE_NOME', 'Londrina'),
           'tendencia_temp_decada': tendencia('temp_media'), 'tendencia_dias32_decada': tendencia('dias_32'),
           'tendencia_chuva50_decada': tendencia('dias_chuva_50'),
           'dias32_1981_1990': media('dias_32', 1981, 1990), f'dias32_{ult-9}_{ult}': media('dias_32', ult - 9, ult),

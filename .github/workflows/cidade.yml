@@ -1,0 +1,52 @@
+name: Nova cidade (teste)
+on:
+  workflow_dispatch:
+    inputs:
+      pasta: { description: 'Pasta da cidade (ex.: maringa)', required: true }
+      cod_ibge: { description: 'Código IBGE de 7 dígitos', required: true }
+      nome: { description: 'Nome da cidade', required: true }
+      lat: { description: 'Latitude do centro', required: true }
+      lon: { description: 'Longitude do centro', required: true }
+permissions: { contents: write }
+concurrency:
+  group: cidade-${{ github.event.inputs.pasta }}
+  cancel-in-progress: false
+jobs:
+  cidade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      COD_IBGE: ${{ github.event.inputs.cod_ibge }}
+      CIDADE_NOME: ${{ github.event.inputs.nome }}
+      LAT: ${{ github.event.inputs.lat }}
+      LON: ${{ github.event.inputs.lon }}
+      MUNICIPIO: data/base/municipio.geojson
+      EE_CHAVE: ${{ secrets.EE_CHAVE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q "numpy<2" rasterio shapely pyproj pillow pystac-client planetary-computer pysheds scipy earthengine-api pyshp openpyxl
+      - name: Processar camadas
+        run: |
+          P="${{ github.event.inputs.pasta }}"
+          case "$P" in *[!a-z0-9_-]*|'') echo "pasta inválida"; exit 1;; esac
+          mkdir -p "$P/data/_diag"; cd "$P"
+          T=../tools; D=data/_diag
+          python3 $T/base_cidade.py      > $D/base.txt 2>&1 || { cat $D/base.txt; exit 1; }
+          python3 $T/clima_historico.py  > $D/clima.txt 2>&1 || true
+          python3 $T/alagamento_hand.py  > $D/alagamento.txt 2>&1 || true
+          python3 $T/microbacias_dem.py  > $D/microbacias.txt 2>&1 || true
+          python3 $T/ee_mapbiomas.py     > $D/mapbiomas.txt 2>&1 || true
+          python3 $T/calor_vegetacao.py  > $D/calor.txt 2>&1 || true
+          python3 $T/ee_predios.py       > $D/ee.txt 2>&1 || true
+          python3 $T/canais_vento.py     > $D/vento.txt 2>&1 || true
+          python3 $T/rural_microbacias.py > $D/rural.txt 2>&1 || true
+          python3 $T/exposicao_social.py > $D/social.txt 2>&1 || true
+          python3 $T/zarc.py             > $D/zarc.txt 2>&1 || true
+          rm -f data/calor/lst.tif
+          tail -n 3 $D/*.txt
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "${{ github.event.inputs.pasta }}/data"; git commit -q -m "Nova cidade: ${{ github.event.inputs.nome }} (camadas de teste)" || exit 0
+          git pull -q --rebase origin "${GITHUB_REF_NAME}"; git push origin "HEAD:${GITHUB_REF_NAME}"

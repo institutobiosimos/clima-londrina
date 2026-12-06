@@ -115,7 +115,7 @@ for s, ang, w in DIRS:
 V = ndimage.gaussian_filter(V, 1.2)
 
 # ---------- recorte: cidade (perímetros urbanos + 1,5 km) ----------
-mun = shape(json.load(open('data/base/municipio_londrina.geojson'))['features'][0]['geometry']).buffer(0)
+mun = shape(json.load(open(os.environ.get('MUNICIPIO', 'data/base/municipio_londrina.geojson')))['features'][0]['geometry']).buffer(0)
 per = unary_union([shape(f['geometry']).buffer(0) for f in json.load(open('data/base/perimetros_urbanos.geojson'))['features']])
 sede = max(per.geoms, key=lambda g: g.area) if per.geom_type == 'MultiPolygon' else per
 area = sede.buffer(0.015).intersection(mun)

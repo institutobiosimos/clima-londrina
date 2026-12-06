@@ -19,7 +19,7 @@ from rasterio.transform import from_bounds as tr_bounds
 from shapely.geometry import shape, mapping
 from PIL import Image
 
-COD = '4113700'
+COD = os.environ.get('COD_IBGE', '4113700'); NOME = os.environ.get('CIDADE_NOME', 'Londrina')
 OUT = 'data/social'; TMP = '/tmp/social'
 os.makedirs(OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True)
 log = lambda *a: print(datetime.datetime.now().strftime('%H:%M:%S'), *a, flush=True)
@@ -48,7 +48,7 @@ def num(v):
     except ValueError: return 0.0
 
 
-mun = shape(json.load(open('data/base/municipio_londrina.geojson'))['features'][0]['geometry']).buffer(0)
+mun = shape(json.load(open(os.environ.get('MUNICIPIO', 'data/base/municipio_londrina.geojson')))['features'][0]['geometry']).buffer(0)
 pers = [shape(f['geometry']).buffer(0) for f in json.load(open('data/base/perimetros_urbanos.geojson'))['features']]
 per = pers[0]
 for p in pers[1:]: per = per.union(p)
@@ -282,9 +282,9 @@ try:
         ia = next((i for i, c in enumerate(cab) if c in ('ano', 'year')), None)
         if ic is None or ii is None: continue
         inome = cab.index('nome_municipio_uf') if 'nome_municipio_uf' in cab else None
-        amostra = [l for l in linhas[1:] if inome is not None and 'londrina' in str(l[inome]).lower()]
+        amostra = [l for l in linhas[1:] if inome is not None and NOME.lower() in str(l[inome]).lower()]
         log('IVS amostra Londrina', len(amostra), [l[:20] for l in amostra[:4]])
-        regs = [l for l in linhas[1:] if (str(l[ic]).split('.')[0] in (COD, COD[:6]) or (inome is not None and str(l[inome]).strip().lower() in ('londrina (pr)', 'londrina - pr', 'londrina/pr')))
+        regs = [l for l in linhas[1:] if (str(l[ic]).split('.')[0] in (COD, COD[:6]) or (inome is not None and str(l[inome]).strip().lower() in (NOME.lower() + ' (pr)', NOME.lower() + ' - pr', NOME.lower() + '/pr')))
                 and (inv is None or str(l[inv]).strip().lower() in ('none', '', '0', '-', 'geral'))
                 and all(str(l[i] if l[i] is not None else 'total').strip().lower().startswith(('total', 'none', 'todos', 'todas')) or str(l[i]).strip() in ('', '-') for i in rot)]
         log('IVS linhas de Londrina', len(regs), [[l[i] for i in ([ia] if ia is not None else []) + rot] + [l[ii]] for l in regs][:8])

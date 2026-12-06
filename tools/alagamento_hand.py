@@ -9,7 +9,7 @@ from PIL import Image
 from pysheds.grid import Grid
 from pysheds.sview import Raster, ViewFinder
 os.makedirs('data/alagamento', exist_ok=True)
-mun = shape(json.load(open('data/base/municipio_londrina.geojson'))['features'][0]['geometry']).buffer(0)
+mun = shape(json.load(open(os.environ.get('MUNICIPIO', 'data/base/municipio_londrina.geojson')))['features'][0]['geometry']).buffer(0)
 bbox = mun.buffer(0.03).bounds
 cat = Client.open('https://planetarycomputer.microsoft.com/api/stac/v1', modifier=pc.sign_inplace)
 its = list(cat.search(collections=['cop-dem-glo-30'], bbox=bbox).items())

@@ -13,7 +13,7 @@ from collections import Counter
 os.makedirs('data/calor', exist_ok=True)
 per = shape(json.load(open('data/base/perimetros_urbanos.geojson'))['features'][0]['geometry']).buffer(0)
 for f in json.load(open('data/base/perimetros_urbanos.geojson'))['features'][1:]: per = per.union(shape(f['geometry']).buffer(0))
-mun = shape(json.load(open('data/base/municipio_londrina.geojson'))['features'][0]['geometry']).buffer(0)
+mun = shape(json.load(open(os.environ.get('MUNICIPIO', 'data/base/municipio_londrina.geojson')))['features'][0]['geometry']).buffer(0)
 # área de estudo: sede urbana + entorno (5 km)
 sede = max(per.geoms, key=lambda g: g.area) if per.geom_type == 'MultiPolygon' else per
 bbox = sede.buffer(0.05).bounds
