@@ -1,0 +1,2 @@
+camadas ['calor', 'bairros-calor', 'social-prioridade', 'expansao-urbana', 'ar-estacoes', 'ar-no2', 'vento-ventilacao', 'vento-canais', 'vento-barreiras', 'vento-direcoes', 'vento-predios', 'vegetacao', 'alagamento', 'drenagem', 'rios', 'microbacias', 'rural-vulnerab', 'uso-solo', 'declividade', 'curvas', 'bairros']
+[{'valor': '+1,4 °C', 'rotulo': 'temperatura média (1981–90 → 2016–25)'}, {'valor': '15 → 56', 'rotulo': 'dias por ano com máxima ≥ 32 °C'}, {'valor': '8,4 °C', 'rotulo': 'de diferença na superfície entre o bairro mais quente e o mais fresco'}]

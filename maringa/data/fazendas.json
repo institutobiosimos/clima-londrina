@@ -10,7 +10,7 @@
   "zoom": 11.3,
   "cidade": "Maringá"
  },
- "atualizado_em": "2026-12-05",
+ "atualizado_em": "2026-12-06",
  "resumo": [
   {
    "valor": "+1,4 °C",
@@ -251,6 +251,56 @@
     }
    ],
    "fonte": "GHSL – GHS-BUILT-S R2023A (Comissão Europeia / JRC), grade de ~100 m; células com 15% ou mais de área coberta por construções"
+  },
+  {
+   "id": "ar-estacoes",
+   "secao": "Qualidade do ar",
+   "nome": "Estações de monitoramento do IAT",
+   "arquivo": "data/ar/estacoes.geojson",
+   "geometria": "ponto",
+   "cor": "#2e7d32",
+   "cor_por": "Qualidade do ar (última hora)",
+   "cores": {
+    "Boa": "#2e7d32",
+    "Moderada": "#f9a825",
+    "Ruim": "#ef6c00",
+    "Muito ruim": "#c62828",
+    "Péssima": "#6a1b9a",
+    "Sem dados": "#9e9e9e"
+   },
+   "clicavel": true,
+   "campos": [
+    "Estação",
+    "Local",
+    "Mede",
+    "Qualidade do ar (última hora)",
+    "Índice (IQAr)",
+    "Poluente que define o índice"
+   ],
+   "fonte": "IAT – rede de monitoramento automático da qualidade do ar (dados públicos, GeoPR)"
+  },
+  {
+   "id": "ar-no2",
+   "secao": "Qualidade do ar",
+   "nome": "NO₂ por satélite – média dos últimos 12 meses",
+   "tipo": "imagem",
+   "arquivo": "data/ar/no2.json",
+   "opacidade": 0.7,
+   "legenda_itens": [
+    {
+     "rotulo": "menos NO₂",
+     "cor": "#ffffcc"
+    },
+    {
+     "rotulo": "intermediário",
+     "cor": "#fd8d3c"
+    },
+    {
+     "rotulo": "mais NO₂",
+     "cor": "#800026"
+    }
+   ],
+   "fonte": "Copernicus Sentinel-5P/TROPOMI (ESA), via Google Earth Engine – resolução ≈ 5 km"
   },
   {
    "id": "vento-ventilacao",
@@ -588,6 +638,67 @@
    "fonte": "Copernicus DEM GLO-30 (ESA) – classes de relevo Embrapa"
   },
   {
+   "id": "curvas",
+   "secao": "Território rural",
+   "nome": "Curvas de nível (10 m; mestras a cada 50 m)",
+   "tipo": "vetor",
+   "tiles": "data/relevo/curvas/{z}/{x}/{y}.pbf",
+   "tiles_max": 15,
+   "camada_fonte": "curvas",
+   "so_linha": true,
+   "icone": "linha",
+   "cor": "#ff9800",
+   "cor_linha": [
+    "case",
+    [
+     "==",
+     [
+      "get",
+      "mestra"
+     ],
+     1
+    ],
+    "#ff9800",
+    "#ffcc80"
+   ],
+   "largura": [
+    "case",
+    [
+     "==",
+     [
+      "get",
+      "mestra"
+     ],
+     1
+    ],
+    1.4,
+    0.6
+   ],
+   "opacidade": 0.9,
+   "rotulo_campo": "cota",
+   "rotulo_linha": true,
+   "rotulo_minzoom": 13,
+   "rotulo_filtro": [
+    "==",
+    [
+     "get",
+     "mestra"
+    ],
+    1
+   ],
+   "fonte": "Copernicus DEM GLO-30 (ESA), 30 m – curvas geradas pelo projeto; precisão aproximada, não substitui levantamento topográfico",
+   "legenda_itens": [
+    {
+     "rotulo": "curva mestra (a cada 50 m, com cota)",
+     "cor": "#ff9800"
+    },
+    {
+     "rotulo": "curva intermediária (10 m)",
+     "cor": "#ffcc80"
+    }
+   ]
+  },
+  {
    "id": "bairros",
    "secao": "Divisão da cidade",
    "nome": "Bairros",
@@ -706,6 +817,20 @@
   ],
   "aviso": "Modelo indicativo: combina a direção dos ventos, a rugosidade da superfície (uso do solo e altura das edificações em quadrículas de 30 m, Google Open Buildings 2023) e o relevo. Não substitui simulação de escoamento (CFD) nem medições locais; serve para apontar onde preservar e onde abrir caminhos para o vento.",
   "grade": "data/vento/grade.json"
+ },
+ "painel_ar": {
+  "titulo": "Qualidade do ar",
+  "texto": "Medições das estações do Instituto Água e Terra (IAT) em Maringá, previsão do modelo europeu Copernicus e dióxido de nitrogênio medido por satélite.",
+  "iat": "https://geopr.iat.pr.gov.br/server/rest/services/Hosted/boletim_ultimas_24h/FeatureServer/0/query",
+  "historico": "data/ar/historico.csv",
+  "no2": "data/ar/no2_serie.json",
+  "filtro": "MARING",
+  "texto_estacoes": "Estações automáticas do IAT em Maringá; os poluentes medidos aparecem em cada estação no mapa.",
+  "centro_estacoes": [
+   -51.9333,
+   -23.4205
+  ],
+  "rotulo_rural": "de uma área agrícola do município"
  },
  "painel_social": {
   "titulo": "Quem é afetado e quanto custa",
