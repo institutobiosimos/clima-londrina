@@ -15,6 +15,25 @@ os.makedirs('data/base', exist_ok=True); os.makedirs('/tmp/social', exist_ok=Tru
 UA = {'User-Agent': 'Mozilla/5.0 (Instituto Biosimos - Clima)'}
 
 
+import socket
+_gai = socket.getaddrinfo
+socket.getaddrinfo = lambda *a, **k: [r for r in _gai(*a, **k) if r[0] == socket.AF_INET] or _gai(*a, **k)   # força IPv4
+ESPELHOS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']
+UA_OSM = {'User-Agent': 'InstitutoBiosimos-ClimaLondrina/1.0 (contato@institutobiosimos.org.br)', 'Accept': 'application/json,*/*', 'Content-Type': 'application/x-www-form-urlencoded'}
+
+
+def overpass(q):
+    erro = None
+    for url in ESPELHOS:
+        for tent in range(2):
+            try:
+                req = urllib.request.Request(url, data=urllib.parse.urlencode({'data': q}).encode(), headers=UA_OSM)
+                return json.load(urllib.request.urlopen(req, timeout=240))
+            except Exception as ex:
+                erro = ex; print('Overpass', url, tent, ex, flush=True); time.sleep(10)
+    raise erro
+
+
 def baixar(url, nome):
     dest = '/tmp/social/' + nome
     if not os.path.exists(dest):
@@ -82,15 +101,16 @@ urb = [(r, g) for r, g in setores if urbano(r)]
 com_nome = [(str(r.get('NM_BAIRRO')).strip(), g) for r, g in urb if r.get('NM_BAIRRO') and str(r.get('NM_BAIRRO')).strip()]
 print('setores urbanos com nome de bairro', len(com_nome), 'de', len(urb), flush=True)
 bairros = []
+grupos = {}
+for n_, g in com_nome: grupos.setdefault(n_, []).append(g)
+ibge = [{'type': 'Feature', 'properties': {'nome': n_, 'fonte': 'IBGE (Censo 2022)'}, 'geometry': mapping(limpa(unary_union(gs)))} for n_, gs in grupos.items()]
 if urb and len(com_nome) >= 0.6 * len(urb):
-    grupos = {}
-    for n, g in com_nome: grupos.setdefault(n, []).append(g)
-    bairros = [{'type': 'Feature', 'properties': {'nome': n, 'fonte': 'IBGE (Censo 2022)'}, 'geometry': mapping(limpa(unary_union(gs)))} for n, gs in grupos.items()]
+    bairros = ibge
 else:
     w, s, e, n = mun.bounds
-    q = f'[out:json][timeout:180];(relation["boundary"="administrative"]["admin_level"~"^(9|10)$"]({s},{w},{n},{e});way["place"~"^(suburb|neighbourhood)$"]({s},{w},{n},{e});relation["place"~"^(suburb|neighbourhood)$"]({s},{w},{n},{e}););out geom;'
+    q = f'[out:json][timeout:180];(relation["boundary"="administrative"]["admin_level"~"^(9|10)$"]({s},{w},{n},{e});way["place"~"^(suburb|neighbourhood|quarter)$"]({s},{w},{n},{e});relation["place"~"^(suburb|neighbourhood|quarter)$"]({s},{w},{n},{e}););out geom;'
     try:
-        j = json.load(urllib.request.urlopen(urllib.request.Request('https://overpass-api.de/api/interpreter', data=urllib.parse.urlencode({'data': q}).encode(), headers=UA), timeout=240))
+        j = overpass(q)
         from shapely.geometry import Polygon
         for el in j.get('elements', []):
             nome = el.get('tags', {}).get('name')
@@ -109,6 +129,8 @@ else:
             bairros.append({'type': 'Feature', 'properties': {'nome': nome, 'fonte': 'OpenStreetMap'}, 'geometry': mapping(limpa(g))})
     except Exception as ex:
         print('OSM bairros falhou', ex, flush=True)
+    print('bairros OSM', len(bairros), '| IBGE com nome', len(ibge), flush=True)
+    if len(bairros) < max(10, len(ibge) // 3): bairros = ibge
 fc(bairros, 'bairros.geojson')
 fc([], 'regioes.geojson')
 
@@ -116,19 +138,17 @@ fc([], 'regioes.geojson')
 w, s, e, n = mun.buffer(0.02).bounds
 q = f'[out:json][timeout:180];way["waterway"~"^(river|stream)$"]["name"]({s},{w},{n},{e});out geom;'
 rios = []
-for tent in range(3):
-    try:
-        j = json.load(urllib.request.urlopen(urllib.request.Request('https://overpass-api.de/api/interpreter', data=urllib.parse.urlencode({'data': q}).encode(), headers=UA), timeout=240))
-        grupos = {}
-        for el in j.get('elements', []):
-            if not el.get('geometry'): continue
-            grupos.setdefault(el['tags']['name'], []).append(LineString([(p['lon'], p['lat']) for p in el['geometry']]))
-        for nome, ls in grupos.items():
-            g = linemerge(ls).intersection(mun.buffer(0.01))
-            if g.is_empty: continue
-            rios.append({'type': 'Feature', 'properties': {'nome': nome, 'comprimento_km': round(g.length * 105, 1)}, 'geometry': mapping(g.simplify(0.0001))})
-        break
-    except Exception as ex:
-        print('OSM rios tentativa', tent, ex, flush=True); time.sleep(20)
+try:
+    j = overpass(q)
+    grupos = {}
+    for el in j.get('elements', []):
+        if not el.get('geometry'): continue
+        grupos.setdefault(el['tags']['name'], []).append(LineString([(p['lon'], p['lat']) for p in el['geometry']]))
+    for nome, ls in grupos.items():
+        g = linemerge(ls).intersection(mun.buffer(0.01))
+        if g.is_empty: continue
+        rios.append({'type': 'Feature', 'properties': {'nome': nome, 'comprimento_km': round(g.length * 105, 1)}, 'geometry': mapping(g.simplify(0.0001))})
+except Exception as ex:
+    print('OSM rios falhou', ex, flush=True)
 rios.sort(key=lambda f: -f['properties']['comprimento_km'])
 fc(rios, 'rios.geojson')

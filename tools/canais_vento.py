@@ -103,7 +103,8 @@ def barlavento(ang):
 dems = ndimage.gaussian_filter(np.nan_to_num(dem, nan=np.nanmean(dem)), 5)
 gy, gx = np.gradient(dems, py, px)
 aspecto = np.arctan2(-gx, gy)   # direção para onde a encosta desce (radianos a partir do norte)
-vale = np.clip(1 - hand / 12, 0, 1)
+vale = np.clip(1 - np.nan_to_num(hand, nan=99.0) / 12, 0, 1)
+lnz = np.nan_to_num(lnz, nan=float(np.nanmedian(lnz)))
 
 lnmin, lnmax = math.log(0.03), math.log(1.5)
 V = np.zeros_like(lnz)
@@ -112,7 +113,7 @@ for s, ang, w in DIRS:
     v = np.clip((lnmax - rb) / (lnmax - lnmin), 0, 1)
     alinh = np.abs(np.sin(aspecto - math.radians(ang)))   # 1 = encostas paralelas ao vento
     V += w * np.clip(0.75 * v + 0.25 * vale * alinh, 0, 1)
-V = ndimage.gaussian_filter(V, 1.2)
+V = ndimage.gaussian_filter(np.nan_to_num(V, nan=0.0), 1.2)
 
 # ---------- recorte: cidade (perímetros urbanos + 1,5 km) ----------
 mun = shape(json.load(open(os.environ.get('MUNICIPIO', 'data/base/municipio_londrina.geojson')))['features'][0]['geometry']).buffer(0)
