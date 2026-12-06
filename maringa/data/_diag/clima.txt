@@ -1,0 +1,21 @@
+{
+ "periodo": "1981–2025",
+ "fonte": "ERA5 (ECMWF/Copernicus) via Open-Meteo – célula de ~25 km sobre Maringá",
+ "tendencia_temp_decada": 0.39,
+ "tendencia_dias32_decada": 11.5,
+ "tendencia_chuva50_decada": -0.05,
+ "dias32_1981_1990": 15.4,
+ "dias32_2016_2025": 55.9,
+ "temp_1981_1990": 21.1,
+ "temp_2016_2025": 22.5,
+ "chuva50_1981_1990": 1.1,
+ "chuva50_2016_2025": 1.1,
+ "geadas_1981_1990": 1.2,
+ "geadas_2016_2025": 0.7,
+ "veranico_1981_1990": 10.2,
+ "veranico_2016_2025": 10.7,
+ "balanco_1981_1990": 181.8,
+ "balanco_2016_2025": -135.7,
+ "dias35safra_1981_1990": 1.5,
+ "dias35safra_2016_2025": 8.1
+}

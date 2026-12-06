@@ -1,0 +1,22 @@
+{
+ "direcoes": [
+  {
+   "setor": "NE",
+   "frequencia_pct": 36.1
+  },
+  {
+   "setor": "L",
+   "frequencia_pct": 28.0
+  },
+  {
+   "setor": "N",
+   "frequencia_pct": 12.1
+  }
+ ],
+ "periodo_rosa": "2016–2025",
+ "canais_urbanos": 0,
+ "entradas_ar": 0,
+ "area_canais_ha": 0,
+ "barreiras": 0,
+ "altura_edificacoes": "Google Open Buildings 2.5D 2023 (Earth Engine)"
+}

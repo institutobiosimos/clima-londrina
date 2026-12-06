@@ -1,0 +1,10 @@
+Earth Engine OK: clima-londrina-github@biosimos-clima.iam.gserviceaccount.com
+imagens 2023: 1
+linhas 0
+linhas 200
+linhas 400
+linhas 600
+linhas 800
+linhas 1000
+linhas 1200
+{'fonte': 'Google Open Buildings 2.5D Temporal (2023) via Google Earth Engine', 'area_ocupada_ha': 4322, 'altura_media_m': 6.7, 'celulas_acima_30m': 991, 'altura_max_celula_m': 87.4}

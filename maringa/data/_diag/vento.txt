@@ -1,0 +1,9 @@
+direções [('NE', 45, 0.4737532808398951), ('L', 90, 0.3674540682414698), ('N', 0, 0.1587926509186352)]
+GHSL altura: máx 30.76220703125 média urbana 2.3621222972869873
+altura: Open Buildings; média nas áreas ocupadas 6.696568965911865
+percentis nan nan nan
+/home/runner/work/clima-londrina/clima-londrina/maringa/../tools/canais_vento.py:145: RuntimeWarning: invalid value encountered in cast
+  g = np.where(dd, np.round(qq * 99), -1).astype(int)
+{'direcoes': [{'setor': 'NE', 'frequencia_pct': 36.1}, {'setor': 'L', 'frequencia_pct': 28.0}, {'setor': 'N', 'frequencia_pct': 12.1}], 'periodo_rosa': '2016–2025', 'canais_urbanos': 0, 'entradas_ar': 0, 'area_canais_ha': 0, 'barreiras': 0, 'altura_edificacoes': 'Google Open Buildings 2.5D 2023 (Earth Engine)'}
+[]
+[]
