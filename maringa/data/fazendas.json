@@ -1,0 +1,718 @@
+{
+ "cliente": {
+  "nome": "Clima Maringá",
+  "subtitulo": "Central de inteligência climática · Instituto Biosimos",
+  "selo": "Teste interno",
+  "centro": [
+   -51.94,
+   -23.42
+  ],
+  "zoom": 11.3,
+  "cidade": "Maringá"
+ },
+ "atualizado_em": "2026-11-07",
+ "resumo": [
+  {
+   "valor": "+1,1 °C",
+   "rotulo": "temperatura média (1981–90 → 2016–25)"
+  },
+  {
+   "valor": "8 → 40",
+   "rotulo": "dias por ano com máxima ≥ 32 °C"
+  },
+  {
+   "valor": "8,6 °C",
+   "rotulo": "de diferença na superfície entre o bairro mais quente e o mais fresco"
+  }
+ ],
+ "lista_titulo": "Bairros",
+ "painel_clima": "data/clima/clima_londrina.json",
+ "programa": {
+  "titulo": "Sobre o projeto",
+  "texto": "Teste da plataforma Clima em Maringá: as mesmas bases públicas usadas em Londrina, processadas para Maringá. Bairros e rios vêm do IBGE e do OpenStreetMap, e as microbacias, do modelo de terreno. Versão de teste interno, ainda sem validação local.",
+  "etapas": [
+   {
+    "nome": "Etapa 1",
+    "texto": "– clima histórico, ilhas de calor, vegetação e suscetibilidade a alagamento (concluída)"
+   },
+   {
+    "nome": "Etapa 2",
+    "texto": "– registros de impactos (alagamentos, quedas de árvores, vendavais), Defesa Civil e estações locais",
+    "classe": "andamento"
+   },
+   {
+    "nome": "Etapa 3",
+    "texto": "– vulnerabilidade social, saúde e carteira de projetos de adaptação",
+    "classe": "andamento"
+   }
+  ]
+ },
+ "camadas": [
+  {
+   "id": "municipio",
+   "nome": "Limite do município",
+   "arquivo": "data/base/municipio.geojson",
+   "tipo": "line",
+   "cor": "#ffffff",
+   "destaque": true
+  },
+  {
+   "id": "perimetro",
+   "nome": "Perímetros urbanos",
+   "arquivo": "data/base/perimetros_urbanos.geojson",
+   "tipo": "line",
+   "cor": "#62c6f1",
+   "linha_largura": 1.6
+  }
+ ],
+ "camadas_opcionais": [
+  {
+   "id": "calor",
+   "secao": "Calor",
+   "nome": "Ilhas de calor – temperatura da superfície",
+   "tipo": "imagem",
+   "arquivo": "data/calor/lst.json",
+   "opacidade": 0.75,
+   "suave": true,
+   "prioridade": true,
+   "legenda_itens": [
+    {
+     "rotulo": "mais fria",
+     "cor": "#4575b4"
+    },
+    {
+     "rotulo": "intermediária",
+     "cor": "#ffffbf"
+    },
+    {
+     "rotulo": "mais quente",
+     "cor": "#d73027"
+    }
+   ],
+   "fonte": "Landsat 8/9 (USGS/NASA), mediana dos verões recentes – temperatura da superfície, não do ar"
+  },
+  {
+   "id": "bairros-calor",
+   "secao": "Calor",
+   "nome": "Ranking de calor por bairro",
+   "arquivo": "data/calor/bairros_calor.geojson",
+   "preenchimento": 0.55,
+   "largura": 0.8,
+   "cor": "#ffffff",
+   "clicavel": true,
+   "enquadrar": false,
+   "cor_numerica": {
+    "campo": "Diferença para a média urbana (°C)",
+    "paradas": [
+     [
+      -4,
+      "#2c7bb6"
+     ],
+     [
+      -2,
+      "#abd9e9"
+     ],
+     [
+      0,
+      "#ffffbf"
+     ],
+     [
+      2,
+      "#fdae61"
+     ],
+     [
+      4,
+      "#d7191c"
+     ]
+    ]
+   },
+   "campos": [
+    "Ranking de calor",
+    "Temperatura média da superfície (°C)",
+    "Diferença para a média urbana (°C)",
+    "Vegetação (NDVI médio)",
+    "Área com vegetação densa (%)"
+   ],
+   "legenda_itens": [
+    {
+     "rotulo": "4 °C mais frio",
+     "cor": "#2c7bb6"
+    },
+    {
+     "rotulo": "média urbana",
+     "cor": "#ffffbf"
+    },
+    {
+     "rotulo": "4 °C mais quente",
+     "cor": "#d7191c"
+    }
+   ],
+   "fonte": "Landsat 8/9 (USGS/NASA) + bairros oficiais (IPPUL)"
+  },
+  {
+   "id": "social-prioridade",
+   "secao": "Pessoas e vulnerabilidade",
+   "nome": "Prioridade climática por setor censitário (calor × população sensível)",
+   "arquivo": "data/social/setores_prioridade.geojson",
+   "preenchimento": 0.6,
+   "largura": 0.4,
+   "cor": "#ffffff",
+   "clicavel": true,
+   "enquadrar": false,
+   "cor_numerica": {
+    "campo": "classe",
+    "paradas": [
+     [
+      0,
+      "#cfd8dc"
+     ],
+     [
+      1,
+      "#1a9850"
+     ],
+     [
+      2,
+      "#a6d96a"
+     ],
+     [
+      3,
+      "#fee08b"
+     ],
+     [
+      4,
+      "#fc8d59"
+     ],
+     [
+      5,
+      "#d73027"
+     ]
+    ]
+   },
+   "campos": [
+    "Prioridade climática",
+    "Bairro (IBGE)",
+    "População (Censo 2022)",
+    "Pessoas com 60 anos ou mais",
+    "Crianças até 4 anos",
+    "População sensível ao calor (%)",
+    "Densidade (hab/ha)",
+    "Temperatura média da superfície (°C)",
+    "Diferença para a média urbana (°C)",
+    "Moradores em áreas baixas sujeitas a alagamento (estimativa)",
+    "Setor censitário"
+   ],
+   "legenda_itens": [
+    {
+     "rotulo": "baixa",
+     "cor": "#1a9850"
+    },
+    {
+     "rotulo": "moderada",
+     "cor": "#a6d96a"
+    },
+    {
+     "rotulo": "média",
+     "cor": "#fee08b"
+    },
+    {
+     "rotulo": "alta",
+     "cor": "#fc8d59"
+    },
+    {
+     "rotulo": "muito alta",
+     "cor": "#d73027"
+    },
+    {
+     "rotulo": "rural / sem medição",
+     "cor": "#cfd8dc"
+    }
+   ],
+   "fonte": "Índice Biosimos: temperatura da superfície (Landsat, 50%) + crianças até 4 anos e pessoas com 60+ (25%) + densidade (25%), em quintis dos setores urbanos. IBGE – Censo 2022 (setores censitários); GHSL 2025 para distribuir moradores nas áreas alagáveis."
+  },
+  {
+   "id": "expansao-urbana",
+   "secao": "Pessoas e vulnerabilidade",
+   "nome": "Expansão da área construída (1985 → 2000 → 2025)",
+   "tipo": "imagem",
+   "arquivo": "data/social/expansao.json",
+   "opacidade": 0.85,
+   "legenda_itens": [
+    {
+     "rotulo": "já construído em 1985",
+     "cor": "#787878"
+    },
+    {
+     "rotulo": "novo entre 1985 e 2000",
+     "cor": "#fdae61"
+    },
+    {
+     "rotulo": "novo entre 2000 e 2025",
+     "cor": "#d73027"
+    }
+   ],
+   "fonte": "GHSL – GHS-BUILT-S R2023A (Comissão Europeia / JRC), grade de ~100 m; células com 15% ou mais de área coberta por construções"
+  },
+  {
+   "id": "vento-ventilacao",
+   "secao": "Ventos e ventilação",
+   "nome": "Potencial de ventilação (modelo)",
+   "tipo": "imagem",
+   "arquivo": "data/vento/ventilacao.json",
+   "opacidade": 0.75,
+   "legenda_itens": [
+    {
+     "rotulo": "ar circula bem",
+     "cor": "#2166ac"
+    },
+    {
+     "rotulo": "intermediário",
+     "cor": "#fdf5c8"
+    },
+    {
+     "rotulo": "ar estagnado",
+     "cor": "#b2182b"
+    }
+   ],
+   "fonte": "Modelo Biosimos: rosa dos ventos ERA5 + rugosidade (MapBiomas 2023 e altura das edificações Google Open Buildings 2023 via Earth Engine) + relevo Copernicus DEM"
+  },
+  {
+   "id": "vento-canais",
+   "secao": "Ventos e ventilação",
+   "nome": "Canais de ventilação e entradas de ar fresco",
+   "arquivo": "data/vento/corredores.geojson",
+   "cor": "#1565c0",
+   "preenchimento": 0.25,
+   "largura": 2,
+   "clicavel": true,
+   "campos": [
+    "Tipo",
+    "Microbacia",
+    "Bairros",
+    "Potencial de ventilação (0–100)",
+    "Área (ha)",
+    "Área urbanizada (%)",
+    "Altura média das edificações (m)"
+   ],
+   "fonte": "Modelo indicativo – Instituto Biosimos",
+   "cor_por": "Tipo",
+   "cores": {
+    "Canal de ventilação urbano": "#1565c0",
+    "Entrada de ar fresco (área aberta dentro do perímetro)": "#4fc3f7"
+   }
+  },
+  {
+   "id": "vento-barreiras",
+   "secao": "Ventos e ventilação",
+   "nome": "Áreas de ar estagnado (barreiras à ventilação)",
+   "arquivo": "data/vento/barreiras.geojson",
+   "cor": "#c62828",
+   "preenchimento": 0.25,
+   "largura": 2,
+   "clicavel": true,
+   "campos": [
+    "Tipo",
+    "Bairros",
+    "Microbacia",
+    "Potencial de ventilação (0–100)",
+    "Área (ha)",
+    "Altura média das edificações (m)"
+   ],
+   "fonte": "Modelo indicativo – Instituto Biosimos"
+  },
+  {
+   "id": "vento-direcoes",
+   "secao": "Ventos e ventilação",
+   "nome": "Direção dos ventos predominantes",
+   "arquivo": "data/vento/direcoes.geojson",
+   "geometria": "linha",
+   "cor": "#0d47a1",
+   "largura": 4,
+   "clicavel": true,
+   "campos": [
+    "Direção",
+    "Frequência (% dos dias)"
+   ],
+   "fonte": "ERA5 (Copernicus/ECMWF) via Open-Meteo, últimos 10 anos"
+  },
+  {
+   "id": "vento-predios",
+   "secao": "Ventos e ventilação",
+   "nome": "Altura das edificações (2023)",
+   "tipo": "imagem",
+   "arquivo": "data/vento/predios.json",
+   "opacidade": 0.85,
+   "legenda_itens": [
+    {
+     "rotulo": "até 8 m (1–2 pavimentos)",
+     "cor": "#fed976"
+    },
+    {
+     "rotulo": "8–15 m",
+     "cor": "#fd8d3c"
+    },
+    {
+     "rotulo": "15–30 m",
+     "cor": "#e31a1c"
+    },
+    {
+     "rotulo": "acima de 30 m (prédios altos)",
+     "cor": "#800026"
+    }
+   ],
+   "fonte": "Google Open Buildings 2.5D Temporal (2023), processado no Google Earth Engine – média por quadrícula de 30 m"
+  },
+  {
+   "id": "vegetacao",
+   "secao": "Vegetação e sombra",
+   "nome": "Cobertura vegetal (NDVI)",
+   "tipo": "imagem",
+   "arquivo": "data/calor/ndvi.json",
+   "opacidade": 0.7,
+   "suave": true,
+   "legenda_itens": [
+    {
+     "rotulo": "sem vegetação",
+     "cor": "#d73027"
+    },
+    {
+     "rotulo": "vegetação rala",
+     "cor": "#fee08b"
+    },
+    {
+     "rotulo": "vegetação densa",
+     "cor": "#1a9850"
+    }
+   ],
+   "fonte": "Landsat 8/9 (USGS/NASA), índice de vegetação NDVI no verão"
+  },
+  {
+   "id": "alagamento",
+   "secao": "Água e alagamentos",
+   "nome": "Áreas baixas sujeitas a alagamento (modelo de terreno)",
+   "tipo": "imagem",
+   "arquivo": "data/alagamento/hand.json",
+   "opacidade": 0.8,
+   "legenda_itens": [
+    {
+     "rotulo": "até 1 m acima do córrego",
+     "cor": "#08306b"
+    },
+    {
+     "rotulo": "1 a 2 m",
+     "cor": "#2171b5"
+    },
+    {
+     "rotulo": "2 a 3 m",
+     "cor": "#6baed6"
+    },
+    {
+     "rotulo": "3 a 5 m",
+     "cor": "#c6dbef"
+    }
+   ],
+   "fonte": "Copernicus DEM GLO-30 (ESA) – modelo HAND; indica suscetibilidade, não ocorrência"
+  },
+  {
+   "id": "drenagem",
+   "secao": "Água e alagamentos",
+   "nome": "Rede de drenagem (córregos modelados)",
+   "arquivo": "data/alagamento/drenagem.geojson",
+   "geometria": "linha",
+   "cor": "#29b6f6",
+   "largura": 1.4,
+   "fonte": "Copernicus DEM GLO-30 – drenagem extraída do relevo"
+  },
+  {
+   "id": "rios",
+   "secao": "Água e alagamentos",
+   "nome": "Rios principais",
+   "arquivo": "data/base/rios.geojson",
+   "geometria": "linha",
+   "cor": "#0288d1",
+   "rotulo_campo": "nome",
+   "fonte": "ANA – Base Hidrográfica Ottocodificada"
+  },
+  {
+   "id": "microbacias",
+   "secao": "Água e alagamentos",
+   "nome": "Microbacias",
+   "arquivo": "data/base/microbacias.geojson",
+   "cor": "#4fc3f7",
+   "largura": 1,
+   "tracejado": [
+    2,
+    1.5
+   ],
+   "clicavel": true,
+   "campos": [
+    "rio",
+    "bacia",
+    "area_km2"
+   ],
+   "fonte": "ANA – ottobacias"
+  },
+  {
+   "id": "rural-vulnerab",
+   "secao": "Território rural",
+   "nome": "Vulnerabilidade climática das microbacias rurais",
+   "arquivo": "data/rural/microbacias_rurais.geojson",
+   "preenchimento": 0.5,
+   "largura": 0.8,
+   "cor": "#ffffff",
+   "clicavel": true,
+   "enquadrar": false,
+   "prioridade": false,
+   "cor_numerica": {
+    "campo": "Índice (0–100)",
+    "paradas": [
+     [
+      45,
+      "#1a9850"
+     ],
+     [
+      55,
+      "#a6d96a"
+     ],
+     [
+      63,
+      "#fee08b"
+     ],
+     [
+      72,
+      "#fc8d59"
+     ],
+     [
+      82,
+      "#d73027"
+     ]
+    ]
+   },
+   "campos": [
+    "Ranking",
+    "Vulnerabilidade climática",
+    "Índice (0–100)",
+    "Rio",
+    "Área rural na microbacia (ha)",
+    "Vegetação nativa (%)",
+    "Uso agropecuário (%)",
+    "Relevo ondulado ou mais (≥ 8%) (%)",
+    "Relevo forte ondulado (≥ 20%) (%)",
+    "Várzeas – até 2 m acima do córrego (%)"
+   ],
+   "legenda_itens": [
+    {
+     "rotulo": "baixa",
+     "cor": "#1a9850"
+    },
+    {
+     "rotulo": "média",
+     "cor": "#fee08b"
+    },
+    {
+     "rotulo": "alta",
+     "cor": "#d73027"
+    }
+   ],
+   "fonte": "Índice Biosimos: Copernicus DEM (relevo e várzeas) + MapBiomas 2023 (vegetação) + ANA (microbacias)"
+  },
+  {
+   "id": "uso-solo",
+   "secao": "Território rural",
+   "nome": "Uso e cobertura do solo (MapBiomas 2023)",
+   "arquivo": "data/mapbiomas/cobertura_2023.json",
+   "tipo": "imagem",
+   "icone": "fill",
+   "cor": "#1f8d49",
+   "opacidade": 0.8,
+   "fonte": "MapBiomas 10 m – Coleção 2 (beta), 2023",
+   "legenda_itens": [
+    {
+     "rotulo": "Vegetação nativa (20,57%)",
+     "cor": "#1f8d49"
+    },
+    {
+     "rotulo": "Agricultura (44,41%)",
+     "cor": "#e974ed"
+    },
+    {
+     "rotulo": "Pastagem (8,6%)",
+     "cor": "#edde8e"
+    },
+    {
+     "rotulo": "Silvicultura (1,48%)",
+     "cor": "#7a5900"
+    },
+    {
+     "rotulo": "Mosaico de usos (17,51%)",
+     "cor": "#ffefc3"
+    },
+    {
+     "rotulo": "Área urbanizada (6,53%)",
+     "cor": "#d4271e"
+    },
+    {
+     "rotulo": "Água (0,72%)",
+     "cor": "#2532e4"
+    },
+    {
+     "rotulo": "Outras áreas (0,18%)",
+     "cor": "#db4d4f"
+    }
+   ]
+  },
+  {
+   "id": "declividade",
+   "secao": "Território rural",
+   "nome": "Declividade – risco de erosão com chuvas intensas",
+   "tipo": "imagem",
+   "arquivo": "data/alagamento/declividade.json",
+   "opacidade": 0.8,
+   "legenda_itens": [
+    {
+     "rotulo": "suave ondulado (3–8%)",
+     "cor": "#d9f0a3"
+    },
+    {
+     "rotulo": "ondulado (8–20%)",
+     "cor": "#fed976"
+    },
+    {
+     "rotulo": "forte ondulado (20–45%)",
+     "cor": "#f03b20"
+    },
+    {
+     "rotulo": "montanhoso (> 45%)",
+     "cor": "#800026"
+    }
+   ],
+   "fonte": "Copernicus DEM GLO-30 (ESA) – classes de relevo Embrapa"
+  },
+  {
+   "id": "bairros",
+   "secao": "Divisão da cidade",
+   "nome": "Bairros",
+   "arquivo": "data/base/bairros.geojson",
+   "cor": "#ffffff",
+   "largura": 1,
+   "tracejado": [
+    2,
+    1.5
+   ],
+   "rotulo_campo": "nome",
+   "rotulo_minzoom": 13,
+   "clicavel": true,
+   "fonte": "Prefeitura de Maringá – IPPUL, divisão territorial (Lei 13.718/2023)"
+  }
+ ],
+ "fazendas": [],
+ "termos": {
+  "titulo": "Sobre os dados",
+  "texto": "Mapa de livre acesso, de caráter informativo e educativo, elaborado pelo Instituto Biosimos a partir de bases públicas. Não substitui alertas oficiais da Defesa Civil nem estudos técnicos de risco.",
+  "avisos": [
+   "A temperatura mostrada é a da superfície (telhados, asfalto, vegetação) medida por satélite, e não a temperatura do ar; serve para comparar áreas da cidade.",
+   "As áreas sujeitas a alagamento vêm de um modelo de relevo (altura acima do córrego mais próximo) e indicam suscetibilidade, não a ocorrência de alagamentos. Não consideram galerias, bueiros nem obras de drenagem.",
+   "A série climática vem de reanálise (ERA5, ~25 km): mostra a tendência regional; registros de estações locais podem diferir.",
+   "Os impactos registrados passam por conferência, mas podem conter imprecisões de local ou data.",
+   "Os indicadores rurais (geada, veranico, balanço hídrico) vêm da mesma reanálise regional; o índice das microbacias é comparativo, não substitui laudo agronômico ou estudo de solo."
+  ],
+  "fontes": [
+   {
+    "nome": "Landsat 8/9 – USGS/NASA (Coleção 2, nível 2)",
+    "detalhe": "acesso via Microsoft Planetary Computer",
+    "link": "https://www.usgs.gov/landsat-missions"
+   },
+   {
+    "nome": "Copernicus DEM GLO-30 – Agência Espacial Europeia",
+    "link": "https://dataspace.copernicus.eu/"
+   },
+   {
+    "nome": "ERA5 – ECMWF/Copernicus, via Open-Meteo (CC BY 4.0)",
+    "link": "https://open-meteo.com/"
+   },
+   {
+    "nome": "Prefeitura de Maringá – IPPUL (bairros, regiões e perímetros urbanos)",
+    "link": "https://geo.londrina.pr.gov.br/"
+   },
+   {
+    "nome": "ANA – Base Hidrográfica Ottocodificada",
+    "link": "https://metadados.snirh.gov.br/"
+   },
+   {
+    "nome": "MapBiomas – Coleção 10 m (beta), 2023",
+    "link": "https://brasil.mapbiomas.org/"
+   },
+   {
+    "nome": "MAPA – Zoneamento Agrícola de Risco Climático (ZARC), tábuas de risco",
+    "link": "https://dados.agricultura.gov.br/dataset/tabua-de-risco-zoneamento-agricola-de-risco-climatico"
+   },
+   {
+    "nome": "JRC/Comissão Europeia – GHSL, altura das edificações (GHS-BUILT-H 2018)",
+    "link": "https://human-settlement.emergency.copernicus.eu/"
+   },
+   {
+    "nome": "Google Open Buildings 2.5D Temporal (2023) – via Google Earth Engine",
+    "link": "https://sites.research.google/gr/open-buildings/"
+   },
+   {
+    "nome": "IAT – Monitoramento da Qualidade do Ar (boletim das últimas 24 h)",
+    "link": "https://geopr.iat.pr.gov.br/portal/apps/experiencebuilder/experience/?id=faf93ddb323f4dcf9fe2331bbee1e9c7"
+   },
+   {
+    "nome": "Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo",
+    "link": "https://open-meteo.com/en/docs/air-quality-api"
+   },
+   {
+    "nome": "Copernicus Sentinel-5P – NO₂ troposférico (via Google Earth Engine)",
+    "link": "https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S5P_OFFL_L3_NO2"
+   }
+  ],
+  "contato": "contato@institutobiosimos.org.br",
+  "site": {
+   "url": "https://lp-biosimos.vercel.app/",
+   "texto": "Conheça o Instituto Biosimos"
+  }
+ },
+ "ranking_bairros": {
+  "arquivo": "data/calor/bairros_calor.geojson",
+  "camada": "bairros-calor",
+  "campo": "Temperatura média da superfície (°C)",
+  "campo_diferenca": "Diferença para a média urbana (°C)",
+  "titulo": "Bairros mais quentes e mais frescos",
+  "texto": "Temperatura média da superfície nos verões recentes (satélite Landsat) e diferença para a média da área urbana. Clique para ver o bairro."
+ },
+ "painel_rural": {
+  "titulo": "Território rural: onde o clima pesa mais",
+  "texto": "Microbacias da zona rural (fora dos perímetros urbanos) comparadas pelo relevo, pela vegetação nativa e pelas várzeas. Clique para ver no mapa.",
+  "arquivo": "data/rural/microbacias_rurais.geojson",
+  "resumo": "data/rural/resumo_rural.json",
+  "camada": "rural-vulnerab"
+ },
+ "painel_zarc": {
+  "titulo": "Calendário de plantio – ZARC",
+  "texto": "Janelas de plantio com menor risco climático em Maringá, segundo o Zoneamento Agrícola de Risco Climático do Ministério da Agricultura (base do Proagro e do seguro rural).",
+  "arquivo": "data/zarc/zarc_londrina.json"
+ },
+ "painel_vento": {
+  "titulo": "Ventos: por onde a cidade respira",
+  "texto": "Os canais de ventilação são faixas por onde esse vento entra e atravessa a cidade com pouco obstáculo – fundos de vale, lagos, parques e áreas abertas. Atrás de áreas densas e altas, o ar fica mais parado e o calor se acumula. Clique para ver no mapa.",
+  "corredores": "data/vento/corredores.geojson",
+  "barreiras": "data/vento/barreiras.geojson",
+  "resumo": "data/vento/resumo.json",
+  "camadas": [
+   "vento-ventilacao",
+   "vento-canais",
+   "vento-barreiras",
+   "vento-direcoes"
+  ],
+  "aviso": "Modelo indicativo: combina a direção dos ventos, a rugosidade da superfície (uso do solo e altura das edificações em quadrículas de 30 m, Google Open Buildings 2023) e o relevo. Não substitui simulação de escoamento (CFD) nem medições locais; serve para apontar onde preservar e onde abrir caminhos para o vento.",
+  "grade": "data/vento/grade.json"
+ },
+ "painel_social": {
+  "titulo": "Quem é afetado e quanto custa",
+  "texto": "Pessoas expostas ao calor e aos alagamentos (Censo 2022), crescimento da área construída e o histórico oficial de desastres em Maringá.",
+  "resumo": "data/social/resumo_social.json",
+  "desastres": "data/social/desastres.json",
+  "camada": "social-prioridade",
+  "camada_expansao": "expansao-urbana"
+ }
+}
