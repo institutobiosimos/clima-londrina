@@ -9,7 +9,7 @@ ee.Initialize(ee.ServiceAccountCredentials(info['client_email'], key_data=chave)
 os.makedirs('data/ar', exist_ok=True)
 hoje = dt.date.today().replace(day=1); ini = (hoje - dt.timedelta(days=365)).replace(day=1)
 col = ee.ImageCollection('COPERNICUS/S5P/OFFL/L3_NO2').select('tropospheric_NO2_column_number_density')
-W, S, E, N = -52.0, -24.0, -50.3, -22.7
+W, S, E, N = [float(x) for x in os.environ.get('AR_BBOX', '-52.0,-24.0,-50.3,-22.7').split(',')]
 reg = ee.Geometry.Rectangle([W, S, E, N])
 med = col.filterDate(str(ini), str(hoje)).mean().multiply(1e6)  # µmol/m²
 nx, ny = 170, 130
@@ -25,8 +25,8 @@ img = np.dstack([rgb.astype('uint8'), (60 + 150 * t).astype('uint8')])
 Image.fromarray(img, 'RGBA').resize((nx * 4, ny * 4), Image.BILINEAR).save('data/ar/no2.png', optimize=True)
 json.dump({'imagem': 'data/ar/no2.png', 'cantos': [[W, N], [E, N], [E, S], [W, S]], 'periodo': f'{ini:%m/%Y}–{(hoje - dt.timedelta(days=1)):%m/%Y}',
            'min_umol_m2': round(float(lo), 1), 'max_umol_m2': round(float(hi), 1)}, open('data/ar/no2.json', 'w'))
-urb = ee.Geometry.Rectangle([-51.24, -23.37, -51.08, -23.26])
-ruralp = ee.Geometry.Rectangle([-51.35, -23.75, -51.15, -23.55])
+urb = ee.Geometry.Rectangle([float(x) for x in os.environ.get('AR_URB', '-51.24,-23.37,-51.08,-23.26').split(',')])
+ruralp = ee.Geometry.Rectangle([float(x) for x in os.environ.get('AR_RURAL', '-51.35,-23.75,-51.15,-23.55').split(',')])
 serie = []
 m = dt.date(2019, 1, 1)
 while m < hoje:

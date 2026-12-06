@@ -1,0 +1,8 @@
+{
+ "maringa": {
+  "nome": "Maringá", "cod_ibge": "4115200", "lat": -23.4205, "lon": -51.9333,
+  "ar_filtro": "MARING", "ar_texto": "Estações automáticas do IAT em Maringá; os poluentes medidos aparecem em cada estação no mapa.",
+  "ar_urb": "-51.99,-23.46,-51.88,-23.37", "ar_rural": "-52.08,-23.58,-51.98,-23.50", "ar_bbox": "-52.6,-24.0,-50.9,-22.7",
+  "ar_rotulo_rural": "de uma área agrícola do município"
+ }
+}

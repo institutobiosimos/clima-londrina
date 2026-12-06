@@ -1508,7 +1508,7 @@ async function renderAr() {
     // 1) estações do IAT – direto do serviço público; se falhar, usa a última coleta guardada
     let reg = [], aoVivo = false;
     try {
-        const u = cfg.iat + '?' + new URLSearchParams({ where: "estacao like '%LONDRINA%'", outFields: 'estacao,hora,iqa,qualidade,poluente,so2_iqa,mp2_5_iqa,temp,umid', returnGeometry: 'false', orderByFields: 'hora', f: 'json' });
+        const u = cfg.iat + '?' + new URLSearchParams({ where: `estacao like '%${cfg.filtro || 'LONDRINA'}%'`, outFields: 'estacao,hora,iqa,qualidade,poluente,so2_iqa,mp2_5_iqa,temp,umid', returnGeometry: 'false', orderByFields: 'hora', f: 'json' });
         const j = await (await fetch(u)).json();
         reg = j.features.map(f => ({ ...f.attributes, ms: f.attributes.hora })); aoVivo = reg.length > 0;
     } catch (e) { }
@@ -1531,7 +1531,7 @@ async function renderAr() {
     // 2) modelo CAMS (Copernicus) – agora e próximas 48 h
     let cams = '';
     try {
-        const a = await (await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=-23.31&longitude=-51.16&current=pm2_5,pm10,ozone,nitrogen_dioxide&hourly=pm2_5,ozone&forecast_days=2&timezone=America%2FSao_Paulo')).json();
+        const a = await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${CEN()[1]}&longitude=${CEN()[0]}&current=pm2_5,pm10,ozone,nitrogen_dioxide&hourly=pm2_5,ozone&forecast_days=2&timezone=America%2FSao_Paulo`)).json();
         const c = a.current, h = a.hourly, agora = Date.now();
         const idx = h.time.map((t, i) => [t, i]).filter(([t]) => Date.parse(t + ':00-03:00') >= agora - 3600e3).slice(0, 48);
         cams = `<h3>Previsão (modelo Copernicus CAMS)</h3>
@@ -1548,19 +1548,19 @@ async function renderAr() {
         const ser = Object.values(anos).filter(a => a.c.length >= 6).map(a => ({ ano: a.ano, cidade: +(a.c.reduce((p, q) => p + q, 0) / a.c.length).toFixed(1), rural: +(a.r.reduce((p, q) => p + q, 0) / a.r.length).toFixed(1) }));
         const ult = ser[ser.length - 1];
         no2 = `<h3>NO₂ por satélite (Sentinel-5P)</h3>
-            <p class="hint">Dióxido de nitrogênio, ligado ao tráfego e à indústria. Em ${ult.ano}, a área urbana teve <b>${fmt(ult.cidade, 1)}</b> contra <b>${fmt(ult.rural, 1)}</b> µmol/m² na zona rural do sul do município (${fmt((ult.cidade / ult.rural - 1) * 100, 0)}% a mais).</p>
+            <p class="hint">Dióxido de nitrogênio, ligado ao tráfego e à indústria. Em ${ult.ano}, a área urbana teve <b>${fmt(ult.cidade, 1)}</b> contra <b>${fmt(ult.rural, 1)}</b> µmol/m² na zona rural ${esc(cfg.rotulo_rural || 'do sul do município')} (${fmt((ult.cidade / ult.rural - 1) * 100, 0)}% a mais).</p>
             ${svgSerie(ser, 'cidade', { tipo: 'linha', cor: '#c62828', altura: 100, unidade: ' µmol/m²' })}
             <p class="hint">Média anual na área urbana. Ligue a camada “NO₂ por satélite” para ver o norte do Paraná.</p>`;
     } catch (e) { }
     card.querySelector('.ar-corpo').innerHTML = `<button type="button" class="btn" id="btnArMapa">Ver as estações no mapa</button>
-        <h3>Estações do IAT em Londrina ${aoVivo ? '<span class="ar-vivo">ao vivo</span>' : ''}</h3>
+        <h3>Estações do IAT em ${esc(CID())} ${aoVivo ? '<span class="ar-vivo">ao vivo</span>' : ''}</h3>
         ${blocos || '<p class="hint">Estações sem dados no momento.</p>'}
-        <p class="hint">Índice de qualidade do ar (IQAr) nas últimas 24 h: até 40 boa, 41–80 moderada, 81–120 ruim, 121–200 muito ruim, acima de 200 péssima. A estação do Centro mede SO₂ e MP2,5; a da UEL, MP2,5. Londrina não tem medição de ozônio, NO₂ nem MP10. Guardamos as medições todos os dias para formar um histórico.</p>
+        <p class="hint">Índice de qualidade do ar (IQAr) nas últimas 24 h: até 40 boa, 41–80 moderada, 81–120 ruim, 121–200 muito ruim, acima de 200 péssima. ${cfg.texto_estacoes != null ? esc(cfg.texto_estacoes) : 'A estação do Centro mede SO₂ e MP2,5; a da UEL, MP2,5. Londrina não tem medição de ozônio, NO₂ nem MP10. Guardamos as medições todos os dias para formar um histórico.'}</p>
         ${cams}${no2}`;
     card.querySelector('#btnArMapa').addEventListener('click', () => {
         const row = document.querySelector('.camada-row[data-id="ar-estacoes"]');
         if (row && !opcionaisAtivas.has('ar-estacoes')) row.click();
-        map.flyTo({ center: [-51.177, -23.322], zoom: 12.6, duration: 1200 });
+        map.flyTo({ center: cfg.centro_estacoes || [-51.177, -23.322], zoom: 12.6, duration: 1200 });
     });
 }
 async function renderZarc() {

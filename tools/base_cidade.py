@@ -132,7 +132,10 @@ else:
     print('bairros OSM', len(bairros), '| IBGE com nome', len(ibge), flush=True)
     if len(bairros) < max(10, len(ibge) // 3): bairros = ibge
 fc(bairros, 'bairros.geojson')
-fc([], 'regioes.geojson')
+# distritos (IBGE) no lugar das regiões administrativas, que cada prefeitura define
+dist = {}
+for r, g in setores: dist.setdefault(r.get('NM_DIST') or NOME, []).append(g)
+fc([{'type': 'Feature', 'properties': {'nome': n_, 'fonte': 'IBGE (Censo 2022)'}, 'geometry': mapping(limpa(unary_union(gs)))} for n_, gs in dist.items()] if len(dist) > 1 else [], 'regioes.geojson')
 
 # ---------------------------------------------------------------- rios com nome (OpenStreetMap)
 w, s, e, n = mun.buffer(0.02).bounds

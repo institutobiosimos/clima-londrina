@@ -17,6 +17,19 @@ jobs:
           mkdir -p data/_diag
           python3 tools/qualidade_ar.py > data/_diag/ar.txt 2>&1 || true
           if [ ! -f data/ar/no2.json ] || [ "$(date +%d)" = "08" ]; then python3 tools/ee_no2.py > data/_diag/no2.txt 2>&1 || true; fi
+          # cidades de teste cadastradas em cidades.json (só as que já têm pasta e camada de ar)
+          for P in $(python3 -c "import json;print(' '.join(k for k,v in json.load(open('cidades.json')).items() if v.get('ar_filtro')))"); do
+            [ -f "$P/data/fazendas.json" ] || continue
+            eval "$(python3 -c "
+          import json, shlex
+          c = json.load(open('cidades.json'))['$P']
+          for k, v in {'AR_FILTRO': 'ar_filtro', 'AR_URB': 'ar_urb', 'AR_RURAL': 'ar_rural', 'AR_BBOX': 'ar_bbox'}.items():
+              if v in c: print(f'export {k}={shlex.quote(str(c[v]))}')
+          ")"
+            ( cd "$P" && mkdir -p data/_diag && python3 ../tools/qualidade_ar.py > data/_diag/ar.txt 2>&1 || true
+              if [ ! -f data/ar/no2.json ] || [ "$(date +%d)" = "08" ]; then python3 ../tools/ee_no2.py > data/_diag/no2.txt 2>&1 || true; fi )
+            unset AR_FILTRO AR_URB AR_RURAL AR_BBOX
+          done
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ar data/_diag; git commit -q -m "Qualidade do ar: coleta diária" || true; git pull -q --rebase origin main || true; git push
+          git add data/ar data/_diag */data/ar */data/_diag 2>/dev/null; git commit -q -m "Qualidade do ar: coleta diária" || true; git pull -q --rebase origin main || true; git push

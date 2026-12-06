@@ -4,7 +4,8 @@ Variáveis: CIDADE_NOME, LAT, LON; MODELO (padrão ../data/fazendas.json)."""
 import json, os, copy
 NOME = os.environ['CIDADE_NOME']; LAT, LON = float(os.environ['LAT']), float(os.environ['LON'])
 m = json.load(open(os.environ.get('MODELO', '../data/fazendas.json')))
-SEM = {'ar-estacoes', 'ar-no2', 'impactos', 'curvas', 'regioes'}
+SEM = {'impactos'}
+CID = json.load(open('../cidades.json')).get(os.path.basename(os.getcwd()), {}) if os.path.exists('../cidades.json') else {}
 
 
 def troca(v):
@@ -23,11 +24,20 @@ existe = lambda p: not p or os.path.exists(p.split('?')[0])
 ops = []
 for o in c['camadas_opcionais']:
     if o['id'] in SEM: continue
-    arq = o.get('url') or o.get('arquivo')
+    arq = o.get('url') or o.get('arquivo') or (o.get('tiles') and 'data/relevo/curvas/metadata.json')
     if arq and not existe(arq): print('sem arquivo, fora:', o['id'], arq); continue
+    if o['id'] == 'regioes':
+        if not json.load(open(arq))['features']: continue
+        o['nome'] = 'Distritos (IBGE)'
     ops.append(o)
 c['camadas_opcionais'] = ops
-for k in ('painel_ar', 'impactos'): c.pop(k, None)
+c.pop('impactos', None)
+if os.path.exists('data/ar/estacoes.geojson') and CID.get('ar_filtro'):
+    c['painel_ar']['filtro'] = CID['ar_filtro']; c['painel_ar']['texto_estacoes'] = CID.get('ar_texto', '')
+    c['painel_ar']['centro_estacoes'] = [LON, LAT]; c['painel_ar']['rotulo_rural'] = CID.get('ar_rotulo_rural', 'do município')
+    if not os.path.exists('data/ar/no2_serie.json'): c['painel_ar'].pop('no2', None)
+else:
+    c.pop('painel_ar', None)
 if not os.path.exists('data/zarc/zarc_londrina.json'): c.pop('painel_zarc', None)
 if not os.path.exists('data/rural/microbacias_rurais.geojson'): c.pop('painel_rural', None)
 c['programa']['texto'] = (f'Teste da plataforma Clima em {NOME}: as mesmas bases públicas usadas em Londrina, processadas para {NOME}. '
