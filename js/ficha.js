@@ -576,6 +576,61 @@
             console.error(e); corpo.innerHTML = '<p class="fl-aviso">Não foi possível montar a ficha agora. Tente de novo em instantes.</p>';
         }
     }
+    // ---------- PDF direto (html2pdf: html2canvas + jsPDF, carregado só quando usado) ----------
+    let libPdf = null;
+    const carregarPdf = () => libPdf || (libPdf = new Promise((ok, erro) => {
+        if (!document.getElementById('rxFontes')) {   // tipografia do Raio-X
+            const ln = document.createElement('link'); ln.id = 'rxFontes'; ln.rel = 'stylesheet';
+            ln.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap';
+            document.head.appendChild(ln);
+        }
+        if (window.html2pdf) return ok(window.html2pdf);
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';
+        sc.onload = () => ok(window.html2pdf); sc.onerror = () => { libPdf = null; erro(new Error('html2pdf')); };
+        document.head.appendChild(sc);
+    }));
+    // O estilo do Raio-X, restrito ao documento (não afeta a página da plataforma)
+    const cssRestrito = () => RX_CSS
+        .replace(/@page\{[^}]*\}/, '')
+        .replace(/body\{/, '.rx-doc{')
+        .replace(/h1,h2,h3,h4\{/, '.rx-doc h1,.rx-doc h2,.rx-doc h3,.rx-doc h4{')
+        .replace(/\n\s*i\{/, '\n.rx-doc i{')
+        .replace(/tr,li\{/, '.rx-doc tr,.rx-doc li{')
+        .replace(/\*\{-webkit/, '.rx-doc *{-webkit');
+    const nomeArquivo = d => {
+        const b = d.r.bairro ? d.r.bairro.properties.nome : (d.r.urbano ? 'Londrina' : 'Rural');
+        return `RaioX_${b.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.pdf`;
+    };
+    async function gerarPdf(dados) {
+        const lib = await carregarPdf();
+        const box = document.createElement('div');
+        box.style.cssText = 'position:fixed;left:-10000px;top:0;width:700px;background:#fff';
+        box.innerHTML = `<style>${cssRestrito()} .rx-doc{box-sizing:border-box;overflow:hidden} .rx-doc td,.rx-doc th{overflow-wrap:anywhere} .rx-doc .rx-plano th:nth-child(2){width:40%} .rx-doc .rx-plano th:nth-child(6){width:20%}</style><div class="rx-doc" style="width:700px">${raioX(dados.r, dados.foto, dados.end)}</div>`;
+        document.body.appendChild(box);
+        try {
+            await Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+            try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]); } catch (e) { /* segue com as fontes do sistema */ }
+            return await lib().set({
+                margin: [12, 11, 12, 11], filename: nomeArquivo(dados),
+                image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'], avoid: ['.rx-tema', 'tr', '.rx-prio', '.rx-dois', 'h2', 'h3'] }
+            }).from(box.querySelector('.rx-doc')).outputPdf('blob');
+        } finally { box.remove(); }
+    }
+    // Abre o PDF numa aba (já aberta no clique, para não ser bloqueada) e oferece o download
+    async function entregarPdf(w, dados) {
+        try {
+            const blob = await gerarPdf(dados), url = URL.createObjectURL(new File([blob], nomeArquivo(dados), { type: 'application/pdf' }));
+            if (w && !w.closed) w.location.href = url;
+            else { const a = document.createElement('a'); a.href = url; a.download = nomeArquivo(dados); document.body.appendChild(a); a.click(); a.remove(); }
+            setTimeout(() => URL.revokeObjectURL(url), 120000);
+        } catch (e) {
+            console.error(e);
+            if (w && !w.closed) escreverRaioX(w, dados);   // sem a biblioteca: versão para imprimir
+        }
+    }
     function escreverRaioX(w, dados) {
         w.document.open();
         w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><base href="${document.baseURI}"><title>Raio-X climático do local – Clima Londrina</title>
@@ -583,22 +638,23 @@
             <style>${RX_CSS}</style></head><body>${raioX(dados.r, dados.foto, dados.end)}<script>window.onload=()=>setTimeout(()=>window.print(),600)<\/script></body></html>`);
         w.document.close();
     }
+    const MSG_GERANDO = '<p style="font:16px Arial;padding:40px;color:#215c4c">Gerando o PDF do Raio-X climático… isso leva alguns segundos.</p>';
     function imprimir() {
         if (!ultimo) return;
-        const w = window.open('', '_blank'); if (!w) { window.print(); return; }
-        escreverRaioX(w, ultimo);
+        const w = window.open('', '_blank'); if (w) w.document.write(MSG_GERANDO);
+        entregarPdf(w, ultimo);
     }
     // Raio-X direto, sem passar pela ficha: abre a janela já no clique (evita bloqueio de pop-up)
     async function raioXDireto(lng, lat) {
         const w = window.open('', '_blank');
-        if (w) w.document.write('<p style="font:16px Arial;padding:40px;color:#215c4c">Gerando o Raio-X climático do local… isso leva alguns segundos.</p>');
+        if (w) w.document.write(MSG_GERANDO);
         if (marcador) marcador.remove();
         marcador = new mapboxgl.Marker({ color: '#c62828' }).setLngLat([lng, lat]).addTo(map);
         try {
             const [r, end] = await Promise.all([analisar(lng, lat), enderecoDe(lng, lat)]);
             const foto = r.fora ? null : await fotoMapa(lng, lat);
             ultimo = { r, foto, end };
-            if (w && !w.closed) escreverRaioX(w, ultimo); else { corpo.innerHTML = html(r, foto, end); dlg.showModal(); }
+            if (r.fora) { if (w && !w.closed) w.close(); corpo.innerHTML = html(r, foto, end); dlg.showModal(); } else await entregarPdf(w, ultimo);
         } catch (e) {
             console.error(e);
             if (w && !w.closed) w.document.body.innerHTML = '<p style="font:16px Arial;padding:40px">Não foi possível gerar o Raio-X agora. Tente de novo em instantes.</p>';
@@ -623,5 +679,5 @@
     };
     // Chamado pelo manipulador de clique do mapa (app.js) antes dos balões.
     window.fichaClique = (e) => { if (!modo) return false; gerar(e.lngLat.lng, e.lngLat.lat); return true; };
-    window.fichaLocal = { analisar, gerar, html, raioX, RX_CSS, raioXDireto };
+    window.fichaLocal = { analisar, gerar, html, raioX, RX_CSS, raioXDireto, gerarPdf };
 })();
