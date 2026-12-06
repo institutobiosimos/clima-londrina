@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       pasta: { description: 'Pasta da cidade, cadastrada em cidades.json (ex.: maringa)', required: true }
-      etapas: { description: 'tudo, ou lista: base,clima,terreno,microbacias,mapbiomas,calor,predios,vento,rural,social,zarc,curvas,ar', required: false, default: 'tudo' }
+      etapas: { description: 'tudo, ou lista: base,clima,terreno,microbacias,mapbiomas,calor,predios,vento,rural,social,zarc,curvas,ar,distritos', required: false, default: 'tudo' }
 permissions: { contents: write }
 concurrency:
   group: cidade-${{ github.event.inputs.pasta }}
@@ -37,6 +37,7 @@ jobs:
           T=../tools; D=data/_diag
           quer() { [ "$ETAPAS" = "tudo" ] || echo ",$ETAPAS," | grep -q ",$1,"; }
           quer base && { python3 $T/base_cidade.py > $D/base.txt 2>&1 || { cat $D/base.txt; exit 1; }; }
+          quer distritos && { SO_DISTRITOS=1 python3 $T/base_cidade.py > $D/distritos.txt 2>&1 || true; }
           quer clima && { python3 $T/clima_historico.py > $D/clima.txt 2>&1 || true; }
           # o modelo de terreno é base de várias etapas: roda sempre que alguma delas for pedida
           if quer terreno || quer microbacias || quer vento || quer rural || quer curvas || quer predios; then python3 $T/alagamento_hand.py > $D/alagamento.txt 2>&1 || true; fi

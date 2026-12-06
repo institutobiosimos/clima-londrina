@@ -79,6 +79,11 @@ def urbano(r):
 
 
 mun = unary_union([g for _, g in setores])
+if os.environ.get('SO_DISTRITOS'):   # só refaz os distritos, sem tocar em bairros e rios já revisados
+    dist = {}
+    for r, g in setores: dist.setdefault(r.get('NM_DIST') or NOME, []).append(g)
+    fc([{'type': 'Feature', 'properties': {'nome': n_, 'fonte': 'IBGE (Censo 2022)'}, 'geometry': mapping(limpa(unary_union(gs)))} for n_, gs in dist.items()] if len(dist) > 1 else [], 'regioes.geojson')
+    sys.exit(0)
 fc([{'type': 'Feature', 'properties': {'nome': NOME, 'cod_ibge': COD}, 'geometry': mapping(limpa(mun))}], 'municipio.geojson')
 
 # ---------------------------------------------------------------- perímetros urbanos por distrito
