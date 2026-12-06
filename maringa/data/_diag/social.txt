@@ -1,27 +1,27 @@
-00:47:42 campos da malha ['CD_SETOR', 'SITUACAO', 'CD_SIT', 'CD_TIPO', 'AREA_KM2', 'CD_REGIAO', 'NM_REGIAO', 'CD_UF', 'NM_UF', 'CD_MUN', 'NM_MUN', 'CD_DIST', 'NM_DIST', 'CD_SUBDIST', 'NM_SUBDIST', 'CD_BAIRRO', 'NM_BAIRRO', 'CD_NU', 'NM_NU', 'CD_FCU', 'NM_FCU', 'CD_AGLOM', 'NM_AGLOM', 'CD_RGINT', 'NM_RGINT', 'CD_RGI', 'NM_RGI', 'CD_CONCURB', 'NM_CONCURB']
-00:47:43 setores em Londrina 793
-00:47:43 baixando https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/Agregados_por_Setor_csv/Agregados_por_setores_basico_BR_20260520.zip
-00:47:45 cabeçalho Agregados_por_setores_basico_BR.csv ['CD_SETOR', 'SITUACAO', 'CD_SIT', 'CD_TIPO', 'AREA_KM2', 'CD_REGIAO', 'NM_REGIAO', 'CD_UF'] 38
-00:47:45 agregado Agregados_por_setores_basico_BR.csv variáveis encontradas ['V0001', 'V0002']
-00:47:46 baixando https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/Agregados_por_Setor_csv/Agregados_por_setores_demografia_BR.zip
-00:47:49 cabeçalho Agregados_por_setores_demografia_BR.csv ['CD_SETOR', 'V01006', 'V01007', 'V01008', 'V01009', 'V01010', 'V01011', 'V01012'] 37
-00:47:49 agregado Agregados_por_setores_demografia_BR.csv variáveis encontradas ['V01031', 'V01040', 'V01041']
-00:47:50 população (Censo 2022) 409657
-00:47:50 temperatura: GeoTIFF
-00:47:50 média urbana da superfície 38.66
-00:47:50 baixando https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2025_GLOBE_R2023A_4326_3ss/V1-0/tiles/GHS_POP_E2025_GLOBE_R2023A_4326_3ss_V1_0_R12_C13.zip
-00:48:22 GHSL POP 2025 na janela (389, 341) 443152
-00:48:24 setores gravados 773
-00:48:24 exposição {'pop_total': 409657, 'pop_calor_2': 102743, 'sens_calor_2': 24686, 'pop_calor_1': 224901, 'pop_alagamento': 15970, 'setores_prioridade_muito_alta': 144, 'pop_prioridade_muito_alta': 84073, 'media_urbana_superficie': 38.7}
-00:48:24 baixando https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E1985_GLOBE_R2023A_4326_3ss/V1-0/tiles/GHS_BUILT_S_E1985_GLOBE_R2023A_4326_3ss_V1_0_R12_C13.zip
-00:48:27 baixando https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2000_GLOBE_R2023A_4326_3ss/V1-0/tiles/GHS_BUILT_S_E2000_GLOBE_R2023A_4326_3ss_V1_0_R12_C13.zip
-00:48:33 baixando https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2025_GLOBE_R2023A_4326_3ss/V1-0/tiles/GHS_BUILT_S_E2025_GLOBE_R2023A_4326_3ss_V1_0_R12_C13.zip
-00:48:36 área construída (km²) {'1985': 14.9, '2000': 25.2, '2025': 34.8}
-00:48:37 baixando https://atlasdigital.mdr.gov.br/arquivos/2026/BD_Atlas_1991_2025_v1.1_2026.08.06_Consolidado.csv
-00:51:42 desastres em Londrina 11
-00:51:42 baixando https://ivs.ipea.gov.br/api/cockpit/storage/uploads/databases/basecompletamunicipal.zip
-00:53:33 IVS arquivo atlasivs_dadosbrutos_pt_v2.xlsx ['id', 'nivel', 'ano', 'regiao', 'nome_regiao', 'outros_territs', 'uf', 'nome_uf', 'rm', 'nome_rm', 'municipio', 'municipio_6digt', 'nome_municipio_uf', 'udh', 'nome_udh', 'label_cor', 'label_sexo', 'label_sit_dom', 'ivs', 'ivs_infraestrutura_urbana', 'ivs_capital_humano', 'ivs_renda_e_trabalho', 'idhm', 'idhm_long', 'idhm_educ']
-00:53:33 IVS amostra Londrina 108 [[18100, 'regiao,uf,rm,municipio', '2000', '5', 'CENTRO-OESTE', '-', '51', 'Mato Grosso', '-', '-', '5108907', '510890', 'Nova Maringá (MT)', 'geral', '-', 'Branco', 'Total Sexo', 'Total Situação de Domicílio', 0.503, '0,652'], [18101, 'regiao,uf,rm,municipio', '2010', '5', 'CENTRO-OESTE', '-', '51', 'Mato Grosso', '-', '-', '5108907', '510890', 'Nova Maringá (MT)', 'geral', '-', 'Branco', 'Total Sexo', 'Total Situação de Domicílio', 0.239, '0,189'], [26575, 'regiao,uf,rm,municipio', '2000', '4', 'SUL', '-', '41', 'Paraná', '-', '-', '4115200', '411520', 'Maringá (PR)', 'geral', '-', 'Branco', 'Total Sexo', 'Total Situação de Domicílio', 0.162, '0,049'], [26576, 'regiao,uf,rm,municipio', '2010', '4', 'SUL', '-', '41', 'Paraná', '-', '-', '4115200', '411520', 'Maringá (PR)', 'geral', '-', 'Branco', 'Total Sexo', 'Total Situação de Domicílio', 0.109, '0,046']]
-00:53:34 IVS linhas de Londrina 2 [['2000', 'Total Cor', 'Total Sexo', 'Total Situação de Domicílio', 0.214], ['2010', 'Total Cor', 'Total Sexo', 'Total Situação de Domicílio', 0.13]]
-00:53:34 IVS {'valor': 0.13, 'ano': 2010, 'serie': {'2000': 0.214, '2010': 0.13}}
-00:53:34 resumo {"atualizado": "2026-12-06", "exposicao": {"pop_total": 409657, "pop_calor_2": 102743, "sens_calor_2": 24686, "pop_calor_1": 224901, "pop_alagamento": 15970, "setores_prioridade_muito_alta": 144, "pop_prioridade_muito_alta": 84073, "media_urbana_superficie": 38.7}, "area_construida_km2": {"1985": 14.9, "2000": 25.2, "2025": 34.8}, "ivs": {"valor": 0.13, "ano": 2010, "serie": {"2000": 0.214, "2010": 0.13}, "faixa": "muito baixa"}, "desastres": {"eventos": 11, "desde": 2000, "ate": 2012, "prejuizo_total_rs": 408157, "prejuizo_agricola_rs": 0, "afetados": 3116, "desalojados_desabrigados": 334, "casas_danificadas_destruidas": 2049}, "fontes": ["IBGE – Censo Demográfico 2022, agregados por setor censitário", "GHSL/JRC – GHS-POP 2025 e GHS-BUILT-S (R2023A)", "MIDR – Atlas Digital de Desastres no Brasil (1991–2025)", "Ipea – Índice de Vulnerabilidade Social (IVS)"]}
+01:19:08 campos da malha ['CD_SETOR', 'SITUACAO', 'CD_SIT', 'CD_TIPO', 'AREA_KM2', 'CD_REGIAO', 'NM_REGIAO', 'CD_UF', 'NM_UF', 'CD_MUN', 'NM_MUN', 'CD_DIST', 'NM_DIST', 'CD_SUBDIST', 'NM_SUBDIST', 'CD_BAIRRO', 'NM_BAIRRO', 'CD_NU', 'NM_NU', 'CD_FCU', 'NM_FCU', 'CD_AGLOM', 'NM_AGLOM', 'CD_RGINT', 'NM_RGINT', 'CD_RGI', 'NM_RGI', 'CD_CONCURB', 'NM_CONCURB']
+01:19:09 setores em Londrina 793
+01:19:09 baixando https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/Agregados_por_Setor_csv/Agregados_por_setores_basico_BR_20260520.zip
+01:19:12 cabeçalho Agregados_por_setores_basico_BR.csv ['CD_SETOR', 'SITUACAO', 'CD_SIT', 'CD_TIPO', 'AREA_KM2', 'CD_REGIAO', 'NM_REGIAO', 'CD_UF'] 38
+01:19:12 agregado Agregados_por_setores_basico_BR.csv variáveis encontradas ['V0001', 'V0002']
+01:19:13 baixando https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/Agregados_por_Setor_csv/Agregados_por_setores_demografia_BR.zip
+01:19:16 cabeçalho Agregados_por_setores_demografia_BR.csv ['CD_SETOR', 'V01006', 'V01007', 'V01008', 'V01009', 'V01010', 'V01011', 'V01012'] 37
+01:19:16 agregado Agregados_por_setores_demografia_BR.csv variáveis encontradas ['V01031', 'V01040', 'V01041']
+01:19:16 população (Censo 2022) 409657
+01:19:16 temperatura: GeoTIFF
+01:19:16 média urbana da superfície 38.66
+01:19:16 baixando https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2025_GLOBE_R2023A_4326_3ss/V1-0/tiles/GHS_POP_E2025_GLOBE_R2023A_4326_3ss_V1_0_R12_C13.zip
+01:19:22 GHSL POP 2025 na janela (389, 341) 443152
+01:19:24 setores gravados 773
+01:19:24 exposição {'pop_total': 409657, 'pop_calor_2': 102743, 'sens_calor_2': 24686, 'pop_calor_1': 224901, 'pop_alagamento': 15970, 'setores_prioridade_muito_alta': 144, 'pop_prioridade_muito_alta': 84073, 'media_urbana_superficie': 38.7}
+01:19:24 baixando https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E1985_GLOBE_R2023A_4326_3ss/V1-0/tiles/GHS_BUILT_S_E1985_GLOBE_R2023A_4326_3ss_V1_0_R12_C13.zip
+01:19:27 baixando https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2000_GLOBE_R2023A_4326_3ss/V1-0/tiles/GHS_BUILT_S_E2000_GLOBE_R2023A_4326_3ss_V1_0_R12_C13.zip
+01:19:29 baixando https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2025_GLOBE_R2023A_4326_3ss/V1-0/tiles/GHS_BUILT_S_E2025_GLOBE_R2023A_4326_3ss_V1_0_R12_C13.zip
+01:19:32 área construída (km²) {'1985': 14.9, '2000': 25.2, '2025': 34.8}
+01:19:33 baixando https://atlasdigital.mdr.gov.br/arquivos/2026/BD_Atlas_1991_2025_v1.1_2026.08.06_Consolidado.csv
+01:22:33 desastres em Londrina 11
+01:22:33 baixando https://ivs.ipea.gov.br/api/cockpit/storage/uploads/databases/basecompletamunicipal.zip
+01:24:24 IVS arquivo atlasivs_dadosbrutos_pt_v2.xlsx ['id', 'nivel', 'ano', 'regiao', 'nome_regiao', 'outros_territs', 'uf', 'nome_uf', 'rm', 'nome_rm', 'municipio', 'municipio_6digt', 'nome_municipio_uf', 'udh', 'nome_udh', 'label_cor', 'label_sexo', 'label_sit_dom', 'ivs', 'ivs_infraestrutura_urbana', 'ivs_capital_humano', 'ivs_renda_e_trabalho', 'idhm', 'idhm_long', 'idhm_educ']
+01:24:24 IVS amostra Londrina 108 [[18100, 'regiao,uf,rm,municipio', '2000', '5', 'CENTRO-OESTE', '-', '51', 'Mato Grosso', '-', '-', '5108907', '510890', 'Nova Maringá (MT)', 'geral', '-', 'Branco', 'Total Sexo', 'Total Situação de Domicílio', 0.503, '0,652'], [18101, 'regiao,uf,rm,municipio', '2010', '5', 'CENTRO-OESTE', '-', '51', 'Mato Grosso', '-', '-', '5108907', '510890', 'Nova Maringá (MT)', 'geral', '-', 'Branco', 'Total Sexo', 'Total Situação de Domicílio', 0.239, '0,189'], [26575, 'regiao,uf,rm,municipio', '2000', '4', 'SUL', '-', '41', 'Paraná', '-', '-', '4115200', '411520', 'Maringá (PR)', 'geral', '-', 'Branco', 'Total Sexo', 'Total Situação de Domicílio', 0.162, '0,049'], [26576, 'regiao,uf,rm,municipio', '2010', '4', 'SUL', '-', '41', 'Paraná', '-', '-', '4115200', '411520', 'Maringá (PR)', 'geral', '-', 'Branco', 'Total Sexo', 'Total Situação de Domicílio', 0.109, '0,046']]
+01:24:25 IVS linhas de Londrina 2 [['2000', 'Total Cor', 'Total Sexo', 'Total Situação de Domicílio', 0.214], ['2010', 'Total Cor', 'Total Sexo', 'Total Situação de Domicílio', 0.13]]
+01:24:25 IVS {'valor': 0.13, 'ano': 2010, 'serie': {'2000': 0.214, '2010': 0.13}}
+01:24:25 resumo {"atualizado": "2026-12-06", "exposicao": {"pop_total": 409657, "pop_calor_2": 102743, "sens_calor_2": 24686, "pop_calor_1": 224901, "pop_alagamento": 15970, "setores_prioridade_muito_alta": 144, "pop_prioridade_muito_alta": 84073, "media_urbana_superficie": 38.7}, "area_construida_km2": {"1985": 14.9, "2000": 25.2, "2025": 34.8}, "ivs": {"valor": 0.13, "ano": 2010, "serie": {"2000": 0.214, "2010": 0.13}, "faixa": "muito baixa"}, "desastres": {"eventos": 11, "desde": 2000, "ate": 2012, "prejuizo_total_rs": 408157, "prejuizo_agricola_rs": 0, "afetados": 3116, "desalojados_desabrigados": 334, "casas_danificadas_destruidas": 2049}, "fontes": ["IBGE – Censo Demográfico 2022, agregados por setor censitário", "GHSL/JRC – GHS-POP 2025 e GHS-BUILT-S (R2023A)", "MIDR – Atlas Digital de Desastres no Brasil (1991–2025)", "Ipea – Índice de Vulnerabilidade Social (IVS)"]}

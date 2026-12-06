@@ -1,3 +1,3 @@
 grade (1311, 1168) célula km² 0.00087 limiar 1721
 trechos 411
-microbacias 88 com nome 0 área média km² 5.5
+microbacias 88 com nome 82 área média km² 5.5
