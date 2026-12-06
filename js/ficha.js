@@ -16,6 +16,10 @@
         if (q === 'off') localStorage.removeItem('fichaInterno');
         if (localStorage.getItem('fichaInterno') !== '1' && q !== 'interno') return;
     } catch (e) { if (!/[?&]ficha=interno/.test(location.search)) return; }
+    // Cidade da configuração da plataforma (padrão: Londrina)
+    const CIDF = () => (typeof dadosGerais !== 'undefined' && dadosGerais.cliente && dadosGerais.cliente.cidade) || 'Londrina';
+    const MUNF = () => ((typeof dadosGerais !== 'undefined' && (dadosGerais.camadas || []).find(c => c.id === 'municipio')) || {}).arquivo || 'data/base/municipio_londrina.geojson';
+    const ehLondrina = () => CIDF() === 'Londrina';
     const ARQ = {
         img: {
             hand: 'data/alagamento/hand.json', decl: 'data/alagamento/declividade.json',
@@ -103,7 +107,7 @@
     // ---------- cálculo dos indicadores ----------
     async function analisar(lng, lat) {
         const pt = turf.point([lng, lat]);
-        const [mun, per] = await Promise.all([getJSON(ARQ.vet.municipio), getJSON(ARQ.vet.perimetros)]);
+        const [mun, per] = await Promise.all([getJSON(MUNF()), getJSON(ARQ.vet.perimetros)]);
         if (!dentro(pt, mun).length) return { fora: true, lng, lat };
         const urb = dentro(pt, per)[0];
         const ok = p => p.catch(() => null);
@@ -242,7 +246,7 @@
         // Campo
         if (!r.urbano && r.rural) {
             const p = r.rural.properties, v = p['Vulnerabilidade climática'], nivel = v === 'Alta' ? 3 : v === 'Média' ? 2 : 1;
-            I('Campo', 'Microbacia rural', nivel, `Vulnerabilidade ${v.toLowerCase()} entre as microbacias de Londrina (${p.Ranking})`,
+            I('Campo', 'Microbacia rural', nivel, `Vulnerabilidade ${v.toLowerCase()} entre as microbacias de ${CIDF()} (${p.Ranking})`,
                 `Comparação entre as microbacias rurais do município, não uma medida absoluta de risco. ${fmt(p['Vegetação nativa (%)'], 1)}% de vegetação nativa, ${fmt(p['Uso agropecuário (%)'], 1)}% de uso agropecuário e ${fmt(p['Relevo ondulado ou mais (≥ 8%) (%)'], 1)}% de relevo ondulado ou mais.${r.uso ? ` Uso no ponto: ${r.uso.toLowerCase()}.` : ''}`);
         }
         // Histórico
@@ -293,7 +297,7 @@
     const NOME_NV = { 3: 'Atenção alta', 2: 'Atenção média', 1: 'Atenção baixa', 0: 'Informativo' };
     const hoje = () => new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
     function html(r, foto, endereco) {
-        if (r.fora) return `<p class="fl-aviso">Este ponto fica fora do município de Londrina. A ficha cobre, por enquanto, só o território de Londrina.</p>`;
+        if (r.fora) return `<p class="fl-aviso">Este ponto fica fora do município de ${esc(CIDF())}. A ficha cobre, por enquanto, só o território de ${esc(CIDF())}.</p>`;
         const loc = [
             ['Endereço aproximado', endereco], ['Bairro', r.bairro && r.bairro.properties.nome], ['Região', r.regiao && r.regiao.properties.nome],
             ['Microbacia', r.microbacia && r.microbacia.properties.nome], ['Área', r.urbano ? `Urbana (perímetro ${r.perimetro})` : 'Rural'],
@@ -301,7 +305,7 @@
         const sobreAgua = r.uso === 'Água' ? `<p class="fl-nota">O ponto escolhido fica sobre água (lago ou rio). Para avaliar ocupação e obras, escolha um ponto na margem.</p>` : '';
         const altos = r.ind.filter(i => i.nivel === 3).length, medios = r.ind.filter(i => i.nivel === 2).length;
         return `
-        <div class="fl-cab"><img src="logo.png" alt="Instituto Biosimos"><div><h2>Ficha do local</h2><p>Plataforma Clima Londrina · gerada em ${hoje()}</p></div></div>
+        <div class="fl-cab"><img src="logo.png" alt="Instituto Biosimos"><div><h2>Ficha do local</h2><p>Plataforma Clima ${esc(CIDF())} · gerada em ${hoje()}</p></div></div>
         <div class="fl-topo">
             ${foto ? `<img class="fl-mapa" src="${foto}" alt="Mapa do local">` : ''}
             <div><dl class="fl-loc">${loc.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
@@ -376,7 +380,7 @@
         },
         {
             tema: 'Vento e ar', titulo: 'Vendaval e queda de árvores', quando: r => r.urbano,
-            porque: r => `Vendaval é o desastre mais frequente em Londrina (56 dos 95 registrados de 2015 a 2025, segundo o MPC-PR)${(r.impactos || []).some(o => /árvore|Vendaval/.test(o.f.properties.tipo)) ? ', e há registro de queda de árvore ou vendaval perto deste local' : ''}. Prevenir a queda custa menos que atender a ocorrência.`,
+            porque: r => `${ehLondrina() ? 'Vendaval é o desastre mais frequente em Londrina (56 dos 95 registrados de 2015 a 2025, segundo o MPC-PR)' : 'Vendaval é o desastre mais frequente no Paraná (46% das ocorrências de 2026, segundo a Defesa Civil do PR)'}${(r.impactos || []).some(o => /árvore|Vendaval/.test(o.f.properties.tipo)) ? ', e há registro de queda de árvore ou vendaval perto deste local' : ''}. Prevenir a queda custa menos que atender a ocorrência.`,
             projetos: [['Poda técnica e preventiva antes da estação de temporais; substituição planejada das árvores de alto risco', 'Curto', MA],
                 ['Ancoragem de coberturas e contraventamento em escolas, unidades de saúde e galpões públicos do setor', 'Médio', PM],
                 ['Proteção ou enterramento de redes nos trechos com mais queda de árvores', 'Longo', 'Concessionárias e Prefeitura']],
@@ -439,7 +443,7 @@
             ['Área', r.urbano ? `Urbana (perímetro ${r.perimetro})` : 'Rural'], ['Coordenadas', `${r.lat.toFixed(5)}, ${r.lng.toFixed(5)}`]].filter(x => x[1]);
         const lista = (arr) => `<ul>${arr.map(([t, prazo]) => `<li>${esc(t)} <span class="rx-prazo">${esc(prazo)}</span></li>`).join('')}</ul>`;
         return `
-        <header class="rx-cab"><img src="logo.png" alt=""><div><p class="rx-sup">Instituto Biosimos · Plataforma Clima Londrina</p><h1>Raio-X climático do local</h1><p>Parecer indicativo de atenção e medidas · ${hoje()} · ${codigo}</p></div></header>
+        <header class="rx-cab"><img src="logo.png" alt=""><div><p class="rx-sup">Instituto Biosimos · Plataforma Clima ${esc(CIDF())}</p><h1>Raio-X climático do local</h1><p>Parecer indicativo de atenção e medidas · ${hoje()} · ${codigo}</p></div></header>
         <section class="rx-sec"><h2>1. Identificação da área</h2>
             <div class="rx-dois">${foto ? `<img class="rx-mapa" src="${foto}" alt="Mapa do local">` : ''}<dl class="rx-dl">${loc.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
             <p class="rx-obs">Escalas analisadas: entorno de 150 m do ponto (quadra), setor censitário (conjunto de quadras do Censo 2022) e bairro.</p></section>
@@ -469,7 +473,7 @@
             <li>Instalar o monitoramento e gerar novo raio-X a cada ano para medir o resultado.</li></ol></section>
         <section class="rx-sec rx-fim"><h2>8. Natureza do documento, limitações e fontes</h2>
             <p><b>Parecer indicativo.</b> Este raio-X cruza bases públicas na escala do entorno, do setor censitário e do bairro, não do lote. Ele aponta prioridades e caminhos técnicos, mas não é laudo, não tem responsável técnico e não substitui vistoria, projeto, os alertas da Defesa Civil nem o mapeamento oficial de áreas de risco. Os valores são aproximados e dependem da resolução das bases. Em emergência, ligue 199 (Defesa Civil) ou 193 (Bombeiros).</p>
-            <p>Fontes: Prefeitura de Londrina (IPPUL), IBGE (Censo 2022), ANA, USGS/NASA, ESA/Copernicus, MapBiomas, ECMWF, MPC-PR e registros do Instituto Biosimos. Processamento e análise: Instituto Biosimos · institutobiosimos.org.br · (43) 99636-4826.</p></section>`;
+            <p>Fontes: ${ehLondrina() ? 'Prefeitura de Londrina (IPPUL), ' : 'OpenStreetMap (bairros e rios), '}IBGE (Censo 2022), ANA, USGS/NASA, ESA/Copernicus, MapBiomas, ECMWF, MPC-PR e registros do Instituto Biosimos. Processamento e análise: Instituto Biosimos · institutobiosimos.org.br · (43) 99636-4826.</p></section>`;
     }
     const RX_CSS = `
         body{font:11.5px/1.45 'IBM Plex Sans',Inter,Arial,sans-serif;color:#1d2a22;margin:0}
@@ -540,7 +544,7 @@
 
     const barra = document.createElement('div'); barra.className = 'ficha-local-barra';
     barra.innerHTML = `<button type="button" id="flBotao" class="fl-botao" title="Gerar a ficha de atenção de um local">📍 Ficha do local</button>
-        <div class="fl-busca" hidden><p>Clique no mapa ou busque um endereço em Londrina</p>
+        <div class="fl-busca" hidden><p>Clique no mapa ou busque um endereço</p>
         <form><input type="search" placeholder="Ex.: Rua Pernambuco, 500" aria-label="Endereço"><button type="submit" class="btn btn-mini">Buscar</button></form>
         <p class="fl-msg" aria-live="polite"></p><button type="button" class="fl-cancelar">Cancelar</button></div>`;
     document.querySelector('.map-wrap').appendChild(barra);
@@ -551,7 +555,8 @@
         ev.preventDefault(); const q = barra.querySelector('input').value.trim(); if (!q) return;
         msg.textContent = 'Buscando…';
         try {
-            const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&viewbox=-51.36,-23.14,-50.84,-23.81&bounded=1&accept-language=pt-BR&q=${encodeURIComponent(q + ', Londrina, PR')}`;
+            const bb = turf.bbox(await getJSON(MUNF()));
+            const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&viewbox=${bb[0]},${bb[3]},${bb[2]},${bb[1]}&bounded=1&accept-language=pt-BR&q=${encodeURIComponent(q + ', ' + CIDF() + ', PR')}`;
             const j = await (await fetch(u)).json();
             if (!j.length) { msg.textContent = 'Endereço não encontrado. Tente outro formato ou clique no mapa.'; return; }
             gerar(+j[0].lon, +j[0].lat, j[0].display_name.split(',').slice(0, 3).join(','));
@@ -599,7 +604,7 @@
         .replace(/tr,li\{/, '.rx-doc tr,.rx-doc li{')
         .replace(/\*\{-webkit/, '.rx-doc *{-webkit');
     const nomeArquivo = d => {
-        const b = d.r.bairro ? d.r.bairro.properties.nome : (d.r.urbano ? 'Londrina' : 'Rural');
+        const b = d.r.bairro ? d.r.bairro.properties.nome : (d.r.urbano ? CIDF() : 'Rural');
         return `RaioX_${b.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.pdf`;
     };
     async function gerarPdf(dados) {
@@ -633,7 +638,7 @@
     }
     function escreverRaioX(w, dados) {
         w.document.open();
-        w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><base href="${document.baseURI}"><title>Raio-X climático do local – Clima Londrina</title>
+        w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><base href="${document.baseURI}"><title>Raio-X climático do local – Clima ${CIDF()}</title>
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
             <style>${RX_CSS}</style></head><body>${raioX(dados.r, dados.foto, dados.end)}<script>window.onload=()=>setTimeout(()=>window.print(),600)<\/script></body></html>`);
         w.document.close();

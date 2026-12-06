@@ -216,6 +216,9 @@ async function mostrarLicenca(protocolo) {
 
 // ---------- painel lateral ----------
 let dadosGerais = {};
+// Cidade da configuração (permite usar a mesma interface em outras cidades; padrão: Londrina)
+const CID = () => (dadosGerais.cliente && dadosGerais.cliente.cidade) || 'Londrina';
+const CEN = () => (dadosGerais.cliente && dadosGerais.cliente.centro) || [-51.165, -23.315];
 function renderResumo() {
     const todas = fazendas.flatMap(f => f.adequacoes);
     if (dadosGerais.resumo) {
@@ -1256,7 +1259,7 @@ async function renderClima() {
     const k = (campo) => r[`${campo}_${ult - 9}_${ult}`];
     const resumido = !!(window.CLIMA_DEMO && window.CLIMA_DEMO.climaResumido);
     card.hidden = false;
-    card.innerHTML = `<h2>O clima de Londrina está mudando</h2>
+    card.innerHTML = `<h2>O clima de ${esc(CID())} está mudando</h2>
         <p class="hint">Série ${r.periodo}${resumido ? '' : ' · ' + esc(fonteResumo(r.fonte))}</p>
         <div class="clima-kpis">
             <div><b>+${fmt(r.tendencia_temp_decada, 2)} °C</b><span>por década na temperatura média</span></div>
@@ -1270,7 +1273,7 @@ async function renderClima() {
         <h3>De onde vem o vento (${esc(d.rosa_ventos.periodo)})</h3>${svgRosa(d.rosa_ventos)}
         <details class="clima-top"><summary>Maiores chuvas em um dia (${ini}–${ult})</summary><ol>${d.maiores_chuvas.map(c => `<li>${c.data.split('-').reverse().join('/')} – <b>${fmt(c.mm, 1)} mm</b></li>`).join('')}</ol></details>`}
         ${resumido || s[0].geadas === undefined ? '' : `<h2 class="clima-campo">E no campo?</h2>
-        <p class="hint">Indicadores agroclimáticos para a zona rural de Londrina (mesma série).</p>
+        <p class="hint">Indicadores agroclimáticos para a zona rural de ${esc(CID())} (mesma série).</p>
         <div class="clima-kpis">
             <div><b>${fmt(r.geadas_1981_1990, 1)} → ${fmt(k('geadas'), 1)}</b><span>dias/ano com risco de geada (mínima ≤ 3 °C)</span></div>
             <div><b>${r.balanco_1981_1990 > 0 ? '+' : ''}${fmt(r.balanco_1981_1990, 0)} → ${k('balanco') > 0 ? '+' : ''}${fmt(k('balanco'), 0)} mm</b><span>balanço hídrico médio do ano (chuva − evapotranspiração)</span></div>
@@ -1336,7 +1339,7 @@ async function renderSocial() {
         </div>
         <div class="soc-tipos">${tipos.map(([t, v]) => `<div><span>${esc(t)}</span><i style="width:${Math.round(100 * v.eventos / maxEv)}%"></i><b>${v.eventos}</b></div>`).join('')}</div>
         <details class="clima-top"><summary>Ocorrências com danos ou pessoas afetadas</summary><ol>${evs.map(x => `<li>${esc(x.data || x.ano)} – <b>${esc(x.tipo)}</b>${x.afetados ? ` · ${mil(x.afetados)} afetados` : ''}${x.total_rs ? ` · ${rs(x.total_rs)}` : ''}</li>`).join('')}</ol></details>
-        ${r.ivs ? `<p class="hint">Índice de Vulnerabilidade Social de Londrina (Ipea, ${r.ivs.ano || ''}): <b>${fmt(r.ivs.valor, 3)}</b> – vulnerabilidade ${esc(r.ivs.faixa || '')}. A média da cidade esconde diferenças grandes entre bairros, por isso o mapa usa os setores do Censo 2022.</p>` : ''}
+        ${r.ivs ? `<p class="hint">Índice de Vulnerabilidade Social de ${esc(CID())} (Ipea, ${r.ivs.ano || ''}): <b>${fmt(r.ivs.valor, 3)}</b> – vulnerabilidade ${esc(r.ivs.faixa || '')}. A média da cidade esconde diferenças grandes entre bairros, por isso o mapa usa os setores do Censo 2022.</p>` : ''}
         <p class="hint">Bases públicas oficiais · fontes em “Sobre os dados”. Os prejuízos são os declarados pelo município ao governo federal (S2iD) e podem subestimar as perdas reais. A população em áreas alagáveis é estimada a partir do modelo de terreno e da distribuição de moradores do GHSL.</p>`;
     card.querySelectorAll('.soc-bt').forEach(b => b.addEventListener('click', () => {
         for (const outra of [cfg.camada, cfg.camada_expansao]) {
@@ -1344,7 +1347,7 @@ async function renderSocial() {
         }
         const bt = document.querySelector(`.camada-row[data-id="${b.dataset.c}"]`);
         if (bt && !opcionaisAtivas.has(b.dataset.c)) bt.click();
-        map.flyTo({ center: [-51.165, -23.315], zoom: 11.6, duration: 900 });
+        map.flyTo({ center: CEN(), zoom: 11.6, duration: 900 });
     }));
 }
 async function renderRural() {
@@ -1429,7 +1432,7 @@ async function ligarAnimacaoVento(on, cfg) {
 }
 async function ventoAgora() {
     try {
-        const r = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=-23.31&longitude=-51.16&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=America%2FSao_Paulo')).json();
+        const r = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CEN()[1]}&longitude=${CEN()[0]}&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=America%2FSao_Paulo`)).json();
         return { dir: r.current.wind_direction_10m, kmh: r.current.wind_speed_10m, raj: r.current.wind_gusts_10m, hora: r.current.time };
     } catch { return null; }
 }
@@ -1444,7 +1447,7 @@ async function renderVento() {
         <span class="rk-v" style="color:${cor}">${esc(f.properties.Bairros ? f.properties.Bairros.split(', ').slice(0, 2).join(', ') : f.properties['Área (ha)'] + ' ha')}</span></button></li>`;
     card.hidden = false;
     card.innerHTML = `<h2>${esc(cfg.titulo)}</h2>
-        <p class="hint">Em Londrina o vento vem principalmente de <b>${r.direcoes.map(d => `${NOME[d.setor]} (${fmt(d.frequencia_pct, 0)}% dos dias)`).join(', ')}</b> (${esc(r.periodo_rosa)}). ${esc(cfg.texto)}</p>
+        <p class="hint">Em ${esc(CID())} o vento vem principalmente de <b>${r.direcoes.map(d => `${NOME[d.setor]} (${fmt(d.frequencia_pct, 0)}% dos dias)`).join(', ')}</b> (${esc(r.periodo_rosa)}). ${esc(cfg.texto)}</p>
         <div class="vento-ctrl"><button type="button" class="btn btn-solid" id="btnAnimVento">▶ Animar o vento</button>
         <div class="segmented" id="modoVento"><button type="button" data-m="agora" class="active">Vento agora</button><button type="button" data-m="pred">Predominante</button></div>
         <p class="hint" id="ventoInfo"></p></div>
@@ -1609,7 +1612,7 @@ function renderImpactos() {
         <p>${esc(cfg.texto || '')}</p>
         <ul class="imp-tipos">${(cfg.tipos || []).map(t => `<li><i style="background:${t.cor}"></i>${esc(t.nome)}</li>`).join('')}</ul>
         ${cfg.formulario ? `<a class="btn btn-solid" href="${esc(cfg.formulario)}" target="_blank" rel="noopener">Enviar um registro ↗</a>` : ''}
-        ${cfg.email ? `<a class="btn" href="mailto:${esc(cfg.email)}?subject=${encodeURIComponent('Registro de impacto climático – Londrina')}">Enviar por e-mail</a>` : ''}
+        ${cfg.email ? `<a class="btn" href="mailto:${esc(cfg.email)}?subject=${encodeURIComponent('Registro de impacto climático – ' + CID())}">Enviar por e-mail</a>` : ''}
         <p class="hint">${esc(cfg.aviso || '')}</p>`;
 }
 async function iniciar() {
