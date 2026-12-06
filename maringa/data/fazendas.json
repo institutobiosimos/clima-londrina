@@ -713,6 +713,16 @@
    "rotulo_minzoom": 13,
    "clicavel": true,
    "fonte": "Prefeitura de Maringá – IPPUL, divisão territorial (Lei 13.718/2023)"
+  },
+  {
+   "id": "regioes",
+   "secao": "Divisão da cidade",
+   "nome": "Distritos (IBGE)",
+   "arquivo": "data/base/regioes.geojson",
+   "cor": "#ff80ab",
+   "largura": 2,
+   "rotulo_campo": "nome",
+   "fonte": "Prefeitura de Maringá – IPPUL, divisão territorial (Lei 13.718/2023)"
   }
  ],
  "fazendas": [],
