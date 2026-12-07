@@ -411,6 +411,57 @@
    "fonte": "Google Open Buildings 2.5D Temporal (2023), processado no Google Earth Engine – média por quadrícula de 30 m"
   },
   {
+   "id": "vento-rural",
+   "secao": "Ventos e ventilação",
+   "nome": "Exposição ao vento na zona rural (modelo)",
+   "tipo": "imagem",
+   "arquivo": "data/vento/rural_exposicao.json",
+   "opacidade": 0.7,
+   "legenda_itens": [
+    {
+     "rotulo": "abrigado (vale, atrás de mata)",
+     "cor": "#1a9850"
+    },
+    {
+     "rotulo": "pouco exposto",
+     "cor": "#a6d96a"
+    },
+    {
+     "rotulo": "moderado",
+     "cor": "#fee08b"
+    },
+    {
+     "rotulo": "exposto",
+     "cor": "#f46d43"
+    },
+    {
+     "rotulo": "muito exposto (topo, campo aberto)",
+     "cor": "#a50026"
+    }
+   ],
+   "fonte": "Modelo Biosimos: rosa dos ventos ERA5 (vento predominante e de tempestade) + relevo Copernicus DEM + abrigo de matas e silvicultura (MapBiomas 2023)"
+  },
+  {
+   "id": "vento-quebravento",
+   "secao": "Ventos e ventilação",
+   "nome": "Lavouras e pastagens muito expostas (onde um quebra-vento mais rende)",
+   "arquivo": "data/vento/rural_quebravento.geojson",
+   "cor": "#e65100",
+   "preenchimento": 0.3,
+   "largura": 2,
+   "clicavel": true,
+   "campos": [
+    "Nome",
+    "Uso predominante",
+    "Área (ha)",
+    "Exposição ao vento (0–100)",
+    "Vento que mais pesa",
+    "Quebra-vento sugerido",
+    "Microbacia"
+   ],
+   "fonte": "Modelo indicativo – Instituto Biosimos"
+  },
+  {
    "id": "vegetacao",
    "secao": "Vegetação e sombra",
    "nome": "Cobertura vegetal (NDVI)",
@@ -883,10 +934,17 @@
    "vento-ventilacao",
    "vento-canais",
    "vento-barreiras",
-   "vento-direcoes"
+   "vento-direcoes",
+   "vento-rural",
+   "vento-quebravento"
   ],
-  "aviso": "Modelo indicativo: combina a direção dos ventos, a rugosidade da superfície (uso do solo e altura das edificações em quadrículas de 30 m, Google Open Buildings 2023) e o relevo. Não substitui simulação de escoamento (CFD) nem medições locais; serve para apontar onde preservar e onde abrir caminhos para o vento.",
-  "grade": "data/vento/grade.json"
+  "aviso": "Modelo indicativo: combina a direção dos ventos, a rugosidade da superfície (uso do solo e altura das edificações em quadrículas de 30 m, Google Open Buildings 2023) e o relevo. Não substitui simulação de escoamento (CFD) nem medições locais; serve para apontar onde preservar e onde abrir caminhos para o vento. Na zona rural, o mapa de exposição combina relevo e abrigo de matas para o vento predominante e o de tempestade.",
+  "grade": "data/vento/grade.json",
+  "rural": {
+   "resumo": "data/vento/rural_resumo.json",
+   "areas": "data/vento/rural_quebravento.geojson",
+   "texto": "No campo, o vento pesa de outro jeito: o vento constante de leste resseca lavouras e pastagens, aumenta a perda de água e a deriva de pulverização; as rajadas de tempestade acamam lavouras e quebram galhos. Topos de espigão e grandes áreas abertas sem mata a barlavento são os pontos mais expostos – ali, faixas de quebra-vento e a recomposição de matas ciliares trazem mais retorno."
+  }
  },
  "painel_ar": {
   "titulo": "Qualidade do ar",

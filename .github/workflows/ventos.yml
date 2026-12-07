@@ -16,6 +16,7 @@ jobs:
           python3 tools/alagamento_hand.py > data/_diag/alagamento.txt 2>&1 || true
           python3 tools/ee_predios.py > data/_diag/ee.txt 2>&1 || true
           python3 tools/canais_vento.py > data/_diag/vento.txt 2>&1 || true
+          python3 tools/vento_rural.py > data/_diag/vento_rural.txt 2>&1 || true
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/vento data/_diag; git commit -q -m "Canais de ventilação" || true; git pull -q --rebase origin main || true; git push
