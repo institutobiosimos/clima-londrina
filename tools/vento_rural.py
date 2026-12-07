@@ -83,7 +83,7 @@ def rampa(x):
         m = (x >= a) & (x <= b); t = ((x - a) / (b - a))[m][:, None]; out[m] = np.array(ca) * (1 - t) + np.array(cb) * t
     return out.astype('uint8')
 img = np.zeros((H, W, 4), 'uint8'); img[..., :3] = rampa(np.clip(q, 0, 1)); img[..., 3] = np.where(dentro, 170, 0)
-Image.fromarray(img, 'RGBA').save('data/vento/rural_exposicao.png', optimize=True)
+Image.fromarray(img, 'RGBA').quantize(64, method=Image.Quantize.FASTOCTREE).save('data/vento/rural_exposicao.png', optimize=True)   # paleta: arquivo leve no celular
 w_, s_, e_, n_ = rasterio.transform.array_bounds(H, W, tr)
 json.dump({'imagem': 'data/vento/rural_exposicao.png', 'cantos': [[w_, n_], [e_, n_], [e_, s_], [w_, s_]]}, open('data/vento/rural_exposicao.json', 'w'))
 
