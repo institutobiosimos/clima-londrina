@@ -1441,6 +1441,13 @@ async function renderVento() {
     if (!card || !cfg) return;
     let c, b, r; try { [c, b, r] = await Promise.all([cfg.corredores, cfg.barreiras, cfg.resumo].map(async u => (await fetch(u, { cache: 'no-cache' })).json())); } catch { return; }
     const NOME = { N: 'norte', NE: 'nordeste', L: 'leste', SE: 'sudeste', S: 'sul', SO: 'sudoeste', O: 'oeste', NO: 'noroeste' };
+    const RURAIS = ['vento-rural', 'vento-quebravento'], urbanas = (cfg.camadas || []).filter(id => !RURAIS.includes(id));
+    let rural = null;
+    if (cfg.rural && (cfg.camadas || []).includes('vento-rural')) try {
+        const [rr, ra] = await Promise.all([cfg.rural.resumo, cfg.rural.areas].map(async u => (await fetch(u, { cache: 'no-cache' })).json()));
+        rural = { cfg: cfg.rural, r: rr, areas: ra.features.slice(0, 6) };
+    } catch (e) { }
+    const ligar = ids => { for (const id of ids) { const row = document.querySelector(`.camada-row[data-id="${id}"]`); if (row && !opcionaisAtivas.has(id)) row.click(); } };
     const nDemo = window.CLIMA_DEMO && window.CLIMA_DEMO.ventoN;
     const canais = c.features.filter(f => f.properties.Tipo.startsWith('Canal')).slice(0, nDemo || 8), bars = b.features.slice(0, nDemo ? Math.max(3, nDemo - 2) : 6);
     const item = (f, i, grupo, cor) => `<li><button type="button" class="rk" data-g="${grupo}" data-i="${i}"><span class="rk-n">${esc(f.properties.Nome)}</span>
@@ -1453,6 +1460,9 @@ async function renderVento() {
         <p class="hint" id="ventoInfo"></p></div>
         <h3>Canais de ventilação dentro da cidade</h3><ol class="ranking">${canais.map((f, i) => item(f, i, 'c', '#1565c0')).join('')}</ol>
         <h3>Onde o ar fica mais parado</h3><ol class="ranking">${bars.map((f, i) => item(f, i, 'b', '#c62828')).join('')}</ol>
+        ${rural ? `<h3>Na zona rural</h3><p class="hint">${esc(rural.cfg.texto)} Em ${fmt(rural.r.area_agro_ha, 0)} ha de lavouras e pastagens, <b>${fmt(rural.r.agro_muito_exposta_ha, 0)} ha (${fmt(rural.r.agro_muito_exposta_pct, 0)}%)</b> estão nas posições mais expostas ao vento.</p>
+        <button type="button" class="btn" id="btnVentoRural">Ver exposição ao vento no campo</button>
+        ${rural.areas.length ? `<h3>Onde um quebra-vento mais rende</h3><ol class="ranking">${rural.areas.map((f, i) => `<li><button type="button" class="rk" data-g="r" data-i="${i}"><span class="rk-n">${esc(f.properties.Nome)}</span><span class="rk-v" style="color:#e65100">${fmt(f.properties['Área (ha)'], 0)} ha · ${esc(f.properties['Uso predominante'].toLowerCase())}</span></button></li>`).join('')}</ol>` : ''}` : ''}
         <p class="hint">${esc(cfg.aviso)}</p>`;
     const pred = { dir: { N: 0, NE: 45, L: 90, SE: 135, S: 180, SO: 225, O: 270, NO: 315 }[r.direcoes[0].setor], kmh: 12 };
     let agora = null, modo = 'agora';
@@ -1476,10 +1486,15 @@ async function renderVento() {
         await ligarAnimacaoVento(on, cfg);
     });
     card.querySelectorAll('.rk').forEach(bt => bt.addEventListener('click', () => {
-        const f = (bt.dataset.g === 'c' ? canais : bars)[+bt.dataset.i];
-        for (const id of cfg.camadas) { const row = document.querySelector(`.camada-row[data-id="${id}"]`); if (row && !opcionaisAtivas.has(id)) row.click(); }
+        const g = bt.dataset.g, f = (g === 'c' ? canais : g === 'b' ? bars : rural.areas)[+bt.dataset.i];
+        ligar(g === 'r' ? RURAIS : urbanas);
         setTimeout(() => map.fitBounds(boundsDe({ type: 'FeatureCollection', features: [f] }), { padding: 70, duration: 900, maxZoom: 14 }), 300);
     }));
+    const btR = card.querySelector('#btnVentoRural');
+    if (btR) btR.addEventListener('click', () => {
+        ligar(RURAIS);
+        if (rural.areas.length) setTimeout(() => map.fitBounds(boundsDe({ type: 'FeatureCollection', features: rural.areas }), { padding: 50, duration: 900, maxZoom: 12 }), 300);
+    });
 }
 // ---------- qualidade do ar ----------
 const CLASSE_AR = [[40, 'Boa', '#2e7d32'], [80, 'Moderada', '#f9a825'], [120, 'Ruim', '#ef6c00'], [200, 'Muito ruim', '#c62828'], [1e9, 'Péssima', '#6a1b9a']];
