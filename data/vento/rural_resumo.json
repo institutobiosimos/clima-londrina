@@ -1,0 +1,41 @@
+{
+ "area_rural_ha": 142180,
+ "area_agro_ha": 106878,
+ "agro_muito_exposta_ha": 20916,
+ "agro_muito_exposta_pct": 19.6,
+ "areas_prioritarias_quebravento": 248,
+ "area_prioritaria_ha": 19411,
+ "vento_predominante": [
+  {
+   "setor": "Leste",
+   "peso_pct": 54
+  },
+  {
+   "setor": "Sudeste",
+   "peso_pct": 30
+  },
+  {
+   "setor": "Nordeste",
+   "peso_pct": 15
+  }
+ ],
+ "vento_tempestade": [
+  {
+   "setor": "Noroeste",
+   "peso_pct": 57
+  },
+  {
+   "setor": "Norte",
+   "peso_pct": 14
+  },
+  {
+   "setor": "Leste",
+   "peso_pct": 14
+  },
+  {
+   "setor": "Sudoeste",
+   "peso_pct": 14
+  }
+ ],
+ "periodo_rosa": "2016–2025"
+}
