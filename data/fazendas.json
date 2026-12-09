@@ -462,6 +462,231 @@
    "fonte": "Modelo indicativo – Instituto Biosimos"
   },
   {
+   "id": "arb-saldo",
+   "secao": "Árvores da cidade",
+   "nome": "Saldo de árvores por bairro (plantadas − removidas, 2016–2026)",
+   "arquivo": "data/arborizacao/bairros_arborizacao.geojson",
+   "preenchimento": 0.6,
+   "largura": 0.8,
+   "cor": "#ffffff",
+   "clicavel": true,
+   "enquadrar": false,
+   "cor_numerica": {
+    "campo": "Saldo plantio − remoção",
+    "paradas": [
+     [
+      -600,
+      "#a50026"
+     ],
+     [
+      -200,
+      "#f46d43"
+     ],
+     [
+      0,
+      "#fee08b"
+     ],
+     [
+      300,
+      "#a6d96a"
+     ],
+     [
+      1000,
+      "#1a9850"
+     ]
+    ]
+   },
+   "campos": [
+    "Bairro",
+    "Situação",
+    "Árvores removidas (2016–2026)",
+    "Mudas plantadas (2016–2026)",
+    "Saldo plantio − remoção",
+    "Remoções por km²",
+    "Árvores caídas recolhidas",
+    "Espécies mais removidas",
+    "Motivos mais citados",
+    "Remoções sem motivo técnico registrado",
+    "Diferença de temperatura para a média urbana (°C)"
+   ],
+   "legenda_itens": [
+    {
+     "rotulo": "perdeu mais de 600",
+     "cor": "#a50026"
+    },
+    {
+     "rotulo": "perdeu árvores",
+     "cor": "#f46d43"
+    },
+    {
+     "rotulo": "equilíbrio",
+     "cor": "#fee08b"
+    },
+    {
+     "rotulo": "ganhou árvores",
+     "cor": "#a6d96a"
+    },
+    {
+     "rotulo": "ganhou mais de 1.000",
+     "cor": "#1a9850"
+    }
+   ],
+   "fonte": "Prefeitura de Londrina (SEMA e Polly Verde), resposta a pedido de acesso à informação – dez/2026. Endereços localizados aproximadamente pela rua e loteamento e somados por bairro; sem pontos individuais."
+  },
+  {
+   "id": "arb-quente-perdendo",
+   "secao": "Árvores da cidade",
+   "nome": "Bairros quentes que estão perdendo árvores (prioridade de plantio)",
+   "arquivo": "data/arborizacao/bairros_arborizacao.geojson",
+   "preenchimento": 0.6,
+   "largura": 0.8,
+   "cor": "#ffffff",
+   "clicavel": true,
+   "enquadrar": false,
+   "cor_por": "Situação",
+   "cores": {
+    "Quente e perdendo árvores": "#b71c1c",
+    "Perdendo árvores": "#ef9a9a",
+    "Quente": "#ffcc80",
+    "Plantio acima da remoção": "#c8e6c9"
+   },
+   "campos": [
+    "Bairro",
+    "Situação",
+    "Diferença de temperatura para a média urbana (°C)",
+    "Saldo plantio − remoção",
+    "Árvores removidas (2016–2026)",
+    "Mudas plantadas (2016–2026)"
+   ],
+   "legenda_itens": [
+    {
+     "rotulo": "quente e perdendo árvores",
+     "cor": "#b71c1c"
+    },
+    {
+     "rotulo": "perdendo árvores",
+     "cor": "#ef9a9a"
+    },
+    {
+     "rotulo": "quente (1 °C ou mais acima da média)",
+     "cor": "#ffcc80"
+    },
+    {
+     "rotulo": "plantio acima da remoção",
+     "cor": "#c8e6c9"
+    }
+   ],
+   "fonte": "Cruzamento Biosimos: saldo de árvores (Prefeitura, LAI) × temperatura da superfície no verão (Landsat)."
+  },
+  {
+   "id": "arb-remocoes",
+   "secao": "Árvores da cidade",
+   "nome": "Remoções de árvores (quadrículas de 500 m)",
+   "arquivo": "data/arborizacao/remocoes_grade.geojson",
+   "preenchimento": 0.7,
+   "largura": 0,
+   "cor": "#ffffff",
+   "clicavel": true,
+   "enquadrar": false,
+   "cor_numerica": {
+    "campo": "Árvores removidas (2016–2026)",
+    "paradas": [
+     [
+      1,
+      "#fff3e0"
+     ],
+     [
+      10,
+      "#ffb74d"
+     ],
+     [
+      30,
+      "#f57c00"
+     ],
+     [
+      80,
+      "#bf360c"
+     ]
+    ]
+   },
+   "campos": [
+    "Árvores removidas (2016–2026)"
+   ],
+   "legenda_itens": [
+    {
+     "rotulo": "1–9",
+     "cor": "#fff3e0"
+    },
+    {
+     "rotulo": "10–29",
+     "cor": "#ffb74d"
+    },
+    {
+     "rotulo": "30–79",
+     "cor": "#f57c00"
+    },
+    {
+     "rotulo": "80 ou mais",
+     "cor": "#bf360c"
+    }
+   ],
+   "fonte": "Prefeitura de Londrina (SEMA e Polly Verde), resposta a pedido de acesso à informação – dez/2026. Endereços localizados aproximadamente pela rua e loteamento e somados por bairro; sem pontos individuais."
+  },
+  {
+   "id": "arb-quedas",
+   "secao": "Árvores da cidade",
+   "nome": "Árvores caídas recolhidas (quadrículas de 500 m)",
+   "arquivo": "data/arborizacao/quedas_grade.geojson",
+   "preenchimento": 0.7,
+   "largura": 0,
+   "cor": "#ffffff",
+   "clicavel": true,
+   "enquadrar": false,
+   "cor_numerica": {
+    "campo": "Árvores caídas recolhidas (2016–2026)",
+    "paradas": [
+     [
+      1,
+      "#e8eaf6"
+     ],
+     [
+      3,
+      "#9fa8da"
+     ],
+     [
+      8,
+      "#3949ab"
+     ],
+     [
+      20,
+      "#1a237e"
+     ]
+    ]
+   },
+   "campos": [
+    "Árvores caídas recolhidas (2016–2026)"
+   ],
+   "legenda_itens": [
+    {
+     "rotulo": "1–2",
+     "cor": "#e8eaf6"
+    },
+    {
+     "rotulo": "3–7",
+     "cor": "#9fa8da"
+    },
+    {
+     "rotulo": "8–19",
+     "cor": "#3949ab"
+    },
+    {
+     "rotulo": "20 ou mais",
+     "cor": "#1a237e"
+    }
+   ],
+   "fonte": "Prefeitura de Londrina (SEMA e Polly Verde), resposta a pedido de acesso à informação – dez/2026. Endereços localizados aproximadamente pela rua e loteamento e somados por bairro; sem pontos individuais. Compare com as camadas de vento."
+  },
+  {
    "id": "vegetacao",
    "secao": "Vegetação e sombra",
    "nome": "Cobertura vegetal (NDVI)",
@@ -960,5 +1185,25 @@
   "desastres": "data/social/desastres.json",
   "camada": "social-prioridade",
   "camada_expansao": "expansao-urbana"
+ },
+ "painel_arborizacao": {
+  "titulo": "Árvores da cidade",
+  "texto": "Remoções, plantios e quedas de árvores registrados pela Prefeitura de 2016 a 2026, somados por bairro. Mostra onde a cidade está perdendo sombra e onde as quedas se concentram.",
+  "resumo": "data/arborizacao/resumo.json",
+  "botoes": [
+   {
+    "camada": "arb-saldo",
+    "rotulo": "Saldo por bairro"
+   },
+   {
+    "camada": "arb-quente-perdendo",
+    "rotulo": "Quentes e perdendo árvores"
+   },
+   {
+    "camada": "arb-quedas",
+    "rotulo": "Onde caem árvores"
+   }
+  ],
+  "aviso": "Dados da Prefeitura (SEMA e empresas contratadas) obtidos por pedido de acesso à informação. Os registros não têm coordenadas: foram localizados pela rua e pelo loteamento e somados por bairro e quadrícula (localizados: 91% das remoções, 94% das quedas e 83% dos plantios). A cidade não tem inventário completo das árvores; os números mostram o que foi registrado, não o total existente."
  }
 }
