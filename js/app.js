@@ -126,7 +126,7 @@ function aplicarDemo(d, cfg) {
         if (cfg.nomes && cfg.nomes[o.id]) o.nome = cfg.nomes[o.id];
         if (cfg.campos && cfg.campos[o.id]) o.campos = cfg.campos[o.id];
     }
-    for (const p of ['painel_rural', 'painel_zarc', 'painel_ar', 'painel_social', 'impactos', 'busca_camada'])
+    for (const p of ['painel_rural', 'painel_zarc', 'painel_ar', 'painel_social', 'painel_arborizacao', 'impactos', 'busca_camada'])
         if (!(cfg.paineis || []).includes(p)) delete d[p];
     if (d.painel_vento) {
         d.painel_vento.camadas = (d.painel_vento.camadas || []).filter(id => ok.has(id));
@@ -1350,6 +1350,39 @@ async function renderSocial() {
         map.flyTo({ center: CEN(), zoom: 11.6, duration: 900 });
     }));
 }
+// ---------- painel "Árvores da cidade" (dados da Prefeitura via LAI, agregados por bairro) ----------
+async function renderArborizacao() {
+    const card = document.getElementById('cardArborizacao'), cfg = dadosGerais.painel_arborizacao;
+    if (!card || !cfg) return;
+    let r; try { r = await (await fetch(cfg.resumo, { cache: 'no-cache' })).json(); } catch { return; }
+    const t = r.totais, max = Math.max(...r.removidas, ...r.plantadas), mx = Math.max(...r.caidas_mes);
+    const ms = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    const mot = Object.entries(r.motivos).slice(0, 6), mm = Math.max(...mot.map(x => x[1]));
+    card.hidden = false;
+    card.innerHTML = `<h2>${esc(cfg.titulo)}</h2><p class="hint">${esc(cfg.texto)}</p>
+        <div class="clima-kpis">
+            <div><b>${fmt(t.removidas, 0)}</b><span>árvores removidas (${esc(r.periodo)})</span></div>
+            <div><b>${fmt(t.plantadas, 0)}</b><span>mudas plantadas em área urbana</span></div>
+            <div><b>${fmt(t.caidas, 0)}</b><span>árvores caídas recolhidas</span></div>
+        </div>
+        <h3>Removidas e plantadas por ano</h3>
+        <div class="arb-anos">${r.anos.map((a, i) => `<div title="${a}: ${fmt(r.removidas[i], 0)} removidas, ${fmt(r.plantadas[i], 0)} plantadas"><i class="rem" style="height:${Math.round(100 * r.removidas[i] / max)}%"></i><i class="pla" style="height:${Math.round(100 * r.plantadas[i] / max)}%"></i><span>${String(a).slice(2)}</span></div>`).join('')}</div>
+        <p class="hint"><span class="arb-l rem"></span>removidas <span class="arb-l pla"></span>plantadas. Desde 2023 cresce o peso das mudas nativas em fundos de vale.</p>
+        <h3>Quedas se concentram em outubro e novembro</h3>
+        <div class="arb-anos arb-mes">${r.caidas_mes.map((v, i) => `<div title="${ms[i]}: média de ${fmt(v, 0)} árvores caídas"><i class="${i === 9 || i === 10 ? 'rem' : 'cin'}" style="height:${Math.round(100 * v / mx)}%"></i><span>${ms[i][0]}</span></div>`).join('')}</div>
+        <p class="hint">É a estação das tempestades. Ligue também a camada de ventos para ver os bairros mais expostos.</p>
+        <h3>Por que foram removidas</h3>
+        <div class="soc-tipos">${mot.map(([k, v]) => `<div><span>${esc(k)}</span><i style="width:${Math.round(100 * v / mm)}%"></i><b>${fmt(v, 0)}</b></div>`).join('')}</div>
+        <div class="soc-bts">${cfg.botoes.map(b => `<button type="button" class="soc-bt" data-c="${esc(b.camada)}">${esc(b.rotulo)}</button>`).join('')}</div>
+        <p class="hint">${esc(cfg.aviso)}</p>`;
+    const todas = cfg.botoes.map(b => b.camada);
+    card.querySelectorAll('.soc-bt').forEach(b => b.addEventListener('click', () => {
+        for (const outra of todas) if (outra !== b.dataset.c && opcionaisAtivas.has(outra)) document.querySelector(`.camada-row[data-id="${outra}"]`)?.click();
+        const bt = document.querySelector(`.camada-row[data-id="${b.dataset.c}"]`);
+        if (bt && !opcionaisAtivas.has(b.dataset.c)) bt.click();
+        map.flyTo({ center: CEN(), zoom: 11.6, duration: 900 });
+    }));
+}
 async function renderRural() {
     const card = document.getElementById('cardRural'), cfg = dadosGerais.painel_rural;
     if (!card || !cfg) return;
@@ -1678,7 +1711,7 @@ async function iniciar() {
     renderTermos();
     renderLicencas();
     renderClima();
-    renderRanking(); renderSocial(); renderRural(); renderZarc(); renderVento(); renderAr();
+    renderRanking(); renderSocial(); renderArborizacao(); renderRural(); renderZarc(); renderVento(); renderAr();
     renderImpactos();
     if (fazendas.length || dados.busca_camada) document.getElementById('cardLista')?.removeAttribute('hidden');
     renderModosCor();

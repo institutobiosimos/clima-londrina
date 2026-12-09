@@ -638,3 +638,16 @@ table.ind tr.pos td { color: #1d6b3e; font-weight: 600; }
 
 .fl-pop { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--borda); }
 .fl-pop .btn { width: auto; flex: none; font-size: .78rem; padding: 5px 10px; }
+
+/* painel Árvores da cidade */
+#cardArborizacao .soc-tipos div { grid-template-columns: 150px 1fr 40px; }
+#cardArborizacao .soc-tipos i { background: #2e7d32; }
+.arb-anos { display: flex; align-items: flex-end; gap: 3px; height: 90px; margin: 6px 0 2px; }
+.arb-anos > div { flex: 1; display: flex; align-items: flex-end; gap: 1px; height: 100%; position: relative; padding-bottom: 14px; }
+.arb-anos i { flex: 1; display: block; border-radius: 2px 2px 0 0; min-height: 1px; }
+.arb-anos span { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: .62rem; color: #6b7a70; }
+.arb-mes { height: 70px; }
+.arb-anos i.rem, .arb-l.rem { background: #c0592b; }
+.arb-anos i.pla, .arb-l.pla { background: #2e7d32; }
+.arb-anos i.cin { background: #b0bab3; }
+.arb-l { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin: 0 3px 0 6px; }
