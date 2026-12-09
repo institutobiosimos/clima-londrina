@@ -1204,6 +1204,6 @@
     "rotulo": "Onde caem árvores"
    }
   ],
-  "aviso": "Dados da Prefeitura (SEMA e empresas contratadas) obtidos por pedido de acesso à informação. Os registros não têm coordenadas: foram localizados pela rua e pelo loteamento e somados por bairro e quadrícula. A cidade não tem inventário completo das árvores; os números mostram o que foi registrado, não o total existente."
+  "aviso": "Dados da Prefeitura (SEMA e empresas contratadas) obtidos por pedido de acesso à informação. Os registros não têm coordenadas: foram localizados pela rua e pelo loteamento e somados por bairro e quadrícula (localizados: 91% das remoções, 94% das quedas e 83% dos plantios). A cidade não tem inventário completo das árvores; os números mostram o que foi registrado, não o total existente."
  }
 }
