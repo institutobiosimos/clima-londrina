@@ -1,20 +1,20 @@
 {
- "atualizado_utc": "2026-12-18T10:38Z",
+ "atualizado_utc": "2026-12-19T10:08Z",
  "novos_registros": 48,
  "estacoes": {
   "LONDRINA": {
-   "horas_com_dado": 859,
-   "dias": 44,
+   "horas_com_dado": 883,
+   "dias": 45,
    "inicio": "2026-11-05",
    "classes": {
-    "BOA": 859
+    "BOA": 883
    },
    "iqa_medio": 14.2,
    "iqa_max": 33.0
   },
   "LONDRINA UEL": {
    "horas_com_dado": 641,
-   "dias": 44,
+   "dias": 45,
    "inicio": "2026-11-05",
    "classes": {
     "BOA": 641
