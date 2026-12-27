@@ -1,10 +1,10 @@
 {
- "atualizado_utc": "2026-12-26T11:03Z",
+ "atualizado_utc": "2026-12-27T11:14Z",
  "novos_registros": 48,
  "estacoes": {
   "MARINGÁ": {
    "horas_com_dado": 0,
-   "dias": 22,
+   "dias": 23,
    "inicio": "2026-12-05",
    "classes": {},
    "iqa_medio": null,
@@ -12,7 +12,7 @@
   },
   "MARINGÁ IAT": {
    "horas_com_dado": 129,
-   "dias": 22,
+   "dias": 23,
    "inicio": "2026-12-05",
    "classes": {
     "BOA": 104,
