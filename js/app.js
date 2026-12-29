@@ -1611,6 +1611,35 @@ async function renderAr() {
         map.flyTo({ center: cfg.centro_estacoes || [-51.177, -23.322], zoom: 12.6, duration: 1200 });
     });
 }
+async function renderEmissoes() {
+    const card = document.getElementById('cardEmissoes'), cfg = dadosGerais.painel_emissoes;
+    if (!card || !cfg) return;
+    let j; try { j = await (await fetch(cfg.arquivo, { cache: 'no-cache' })).json(); } catch { return; }
+    const t = j.territorios[cfg.territorio], uf = j.territorios[cfg.estado];
+    if (!t) return;
+    const anos = Object.keys(Object.values(t.emissao_por_setor)[0] || {}).map(Number).filter(a => a >= (cfg.ano_inicio || 2008)).sort();
+    const soma = (o, a) => Object.values(o || {}).reduce((s, v) => s + (v[a] || 0), 0);
+    const ult = anos[anos.length - 1], bruto = soma(t.emissao_por_setor, ult), rem = soma(t.remocao_por_setor, ult), liq = bruto + rem;
+    const pop = (t.estatisticas || {}).population, pc = pop ? bruto / pop : null;
+    const CORES = { 'Energia': '#ef6c00', 'Resíduos': '#6d4c41', 'Agropecuária': '#9e9d24', 'Mudança de Uso da Terra e Floresta': '#2e7d32', 'Processos Industriais': '#546e7a' };
+    const setores = Object.entries(t.emissao_por_setor).map(([n, v]) => [n, v[ult] || 0]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+    const barra = `<div class="emi-barra">${setores.map(([n, v]) => `<span style="width:${(v / bruto * 100).toFixed(1)}%;background:${CORES[n] || '#888'}" title="${esc(n)}: ${fmt(v / 1e3, 0)} mil t (${fmt(v / bruto * 100, 0)}%)"></span>`).join('')}</div>
+        <ul class="emi-leg">${setores.map(([n, v]) => `<li><i style="background:${CORES[n] || '#888'}"></i>${esc(n)} <b>${fmt(v / bruto * 100, 0)}%</b> <span class="hint">${fmt(v / 1e3, 0)} mil t</span></li>`).join('')}</ul>`;
+    const serie = anos.map(a => ({ ano: a, total: +(soma(t.emissao_por_setor, a) / 1e3).toFixed(0) }));
+    const cats = []; for (const [s, cs] of Object.entries(t.por_categoria || {})) for (const [c, v] of Object.entries(cs)) if (v[ult]) cats.push([c, s, v[ult]]);
+    cats.sort((a, b) => b[2] - a[2]);
+    const v0 = serie[0].total, var_ = v0 ? (serie[serie.length - 1].total / v0 - 1) * 100 : null;
+    card.hidden = false;
+    card.innerHTML = `<h2>${esc(cfg.titulo)}</h2><p class="hint">${esc(cfg.texto)}</p>
+        <div class="clima-kpis"><div><b>${fmt(bruto / 1e6, 2)}</b><span>milhão de t CO₂e emitidas em ${ult}</span></div>
+        ${pc ? `<div><b>${fmt(pc, 1)}</b><span>t CO₂e por habitante</span></div>` : ''}
+        <div><b>${fmt(-rem / 1e3, 0)}</b><span>mil t removidas (vegetação)</span></div></div>
+        <h3>De onde vêm as emissões (${ult})</h3>${barra}
+        <h3>Evolução das emissões brutas (mil t CO₂e)</h3>${svgSerie(serie, 'total', { cor: '#ef6c00', altura: 110, unidade: ' mil t', tendencia: true })}
+        <p class="hint">${var_ != null ? `De ${serie[0].ano} a ${ult}: ${var_ >= 0 ? '+' : ''}${fmt(var_, 0)}%. ` : ''}Saldo líquido em ${ult}: ${fmt(liq / 1e6, 2)} milhão de t CO₂e${uf ? ` · ${fmt(bruto / soma(uf.emissao_por_setor, ult) * 100, 1)}% das emissões do ${esc(cfg.estado)}` : ''}.</p>
+        <h3>Principais fontes</h3><ol class="emi-top">${cats.slice(0, 6).map(([c, s, v]) => `<li>${esc(c)} <span class="hint">(${esc(s)})</span> <b>${fmt(v / 1e3, 0)} mil t</b></li>`).join('')}</ol>
+        <p class="hint"><b>Estimativa, não inventário oficial.</b> Estimativas do SEEG (Observatório do Clima), coleção ${esc(j.colecao || '')}, em t CO₂e (GWP-AR6), dados de ${ult}. O inventário municipal oficial parte dessas estimativas e é refinado com dados locais (resíduos, energia elétrica, combustíveis e frota).</p>`;
+}
 async function renderZarc() {
     const card = document.getElementById('cardZarc'), cfg = dadosGerais.painel_zarc;
     if (!card || !cfg) return;
@@ -1711,7 +1740,7 @@ async function iniciar() {
     renderTermos();
     renderLicencas();
     renderClima();
-    renderRanking(); renderSocial(); renderArborizacao(); renderRural(); renderZarc(); renderVento(); renderAr();
+    renderRanking(); renderSocial(); renderArborizacao(); renderRural(); renderZarc(); renderVento(); renderAr(); renderEmissoes();
     renderImpactos();
     if (fazendas.length || dados.busca_camada) document.getElementById('cardLista')?.removeAttribute('hidden');
     renderModosCor();

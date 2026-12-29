@@ -651,3 +651,11 @@ table.ind tr.pos td { color: #1d6b3e; font-weight: 600; }
 .arb-anos i.pla, .arb-l.pla { background: #2e7d32; }
 .arb-anos i.cin { background: #b0bab3; }
 .arb-l { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin: 0 3px 0 6px; }
+
+.emi-barra{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 8px}
+.emi-barra span{display:block;height:100%}
+.emi-leg{list-style:none;padding:0;margin:0 0 6px;font-size:12.5px}
+.emi-leg li{margin:3px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.emi-leg i{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+.emi-top{padding-left:18px;margin:4px 0 8px;font-size:12.5px}
+.emi-top li{margin:3px 0}
