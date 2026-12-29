@@ -1212,6 +1212,7 @@
   "arquivo": "data/emissoes/seeg_londrina.json",
   "territorio": "Londrina (PR)",
   "estado": "Paraná",
-  "ano_inicio": 2008
+  "ano_inicio": 2008,
+  "regiao": "data/emissoes/seeg_regiao.json"
  }
 }

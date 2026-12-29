@@ -659,3 +659,11 @@ table.ind tr.pos td { color: #1d6b3e; font-weight: 600; }
 .emi-leg i{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
 .emi-top{padding-left:18px;margin:4px 0 8px;font-size:12.5px}
 .emi-top li{margin:3px 0}
+
+.emi-tab-wrap{overflow-x:auto}
+.emi-tab{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0 6px}
+.emi-tab th,.emi-tab td{padding:3px 4px;border-bottom:1px solid rgba(0,0,0,.08)}
+.emi-tab th{font-weight:600;text-align:left;color:#555}
+.emi-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.emi-ver{margin:2px 0 8px}
+.emi-tab td:last-child{white-space:nowrap}
