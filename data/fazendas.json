@@ -1208,11 +1208,9 @@
  },
  "painel_emissoes": {
   "titulo": "Emissões de gases de efeito estufa",
-  "texto": "Perfil de emissões e remoções do município por setor, com a evolução no tempo. Complementa as camadas de risco: adaptação (riscos) e mitigação (emissões).",
-  "arquivo": "data/emissoes/seeg_londrina.json",
-  "territorio": "Londrina (PR)",
-  "estado": "Paraná",
-  "ano_inicio": 2008,
-  "regiao": "data/emissoes/seeg_regiao.json"
+  "texto": "Perfil de emissões e remoções por setor e evolução no tempo, para qualquer município do Paraná, com a comparação da região. Complementa as camadas de risco: adaptação (riscos) e mitigação (emissões).",
+  "arquivo": "data/emissoes/seeg_pr.json",
+  "padrao": "Londrina",
+  "ano_inicio": 2008
  }
 }

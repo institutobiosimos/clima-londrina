@@ -667,3 +667,6 @@ table.ind tr.pos td { color: #1d6b3e; font-weight: 600; }
 .emi-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
 .emi-ver{margin:2px 0 8px}
 .emi-tab td:last-child{white-space:nowrap}
+.emi-escolha{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0 4px}
+.emi-escolha select{flex:1;padding:5px 6px;border:1px solid rgba(0,0,0,.2);border-radius:6px;font:inherit;background:var(--card,#fff);color:inherit}
+.emi-sel td{font-weight:700;background:rgba(239,108,0,.08)}

@@ -1614,43 +1614,50 @@ async function renderAr() {
 async function renderEmissoes() {
     const card = document.getElementById('cardEmissoes'), cfg = dadosGerais.painel_emissoes;
     if (!card || !cfg) return;
-    let j; try { j = await (await fetch(cfg.arquivo, { cache: 'no-cache' })).json(); } catch { return; }
-    const t = j.territorios[cfg.territorio], uf = j.territorios[cfg.estado];
-    if (!t) return;
-    const anos = Object.keys(Object.values(t.emissao_por_setor)[0] || {}).map(Number).filter(a => a >= (cfg.ano_inicio || 2008)).sort();
-    const soma = (o, a) => Object.values(o || {}).reduce((s, v) => s + (v[a] || 0), 0);
-    const ult = anos[anos.length - 1], bruto = soma(t.emissao_por_setor, ult), rem = soma(t.remocao_por_setor, ult), liq = bruto + rem;
-    let reg = null; try { if (cfg.regiao) reg = await (await fetch(cfg.regiao, { cache: 'no-cache' })).json(); } catch { }
-    const pop = (reg && (reg.municipios[cfg.territorio.replace(/ \(.*\)$/, '')] || {}).populacao) || (t.estatisticas || {}).population, pc = pop ? bruto / pop : null;
+    let J; try { J = await (await fetch(cfg.arquivo, { cache: 'no-cache' })).json(); } catch { return; }
+    const M = J.municipios, nomes = Object.keys(M).sort((a, b) => a.localeCompare(b, 'pt-BR'));
     const CORES = { 'Energia': '#ef6c00', 'Resíduos': '#6d4c41', 'Agropecuária': '#9e9d24', 'Mudança de Uso da Terra e Floresta': '#2e7d32', 'Processos Industriais': '#546e7a' };
-    const setores = Object.entries(t.emissao_por_setor).map(([n, v]) => [n, v[ult] || 0]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-    const barra = `<div class="emi-barra">${setores.map(([n, v]) => `<span style="width:${(v / bruto * 100).toFixed(1)}%;background:${CORES[n] || '#888'}" title="${esc(n)}: ${fmt(v / 1e3, 0)} mil t (${fmt(v / bruto * 100, 0)}%)"></span>`).join('')}</div>
-        <ul class="emi-leg">${setores.map(([n, v]) => `<li><i style="background:${CORES[n] || '#888'}"></i>${esc(n)} <b>${fmt(v / bruto * 100, 0)}%</b> <span class="hint">${fmt(v / 1e3, 0)} mil t</span></li>`).join('')}</ul>`;
-    const serie = anos.map(a => ({ ano: a, total: +(soma(t.emissao_por_setor, a) / 1e3).toFixed(0) }));
-    const cats = []; for (const [s, cs] of Object.entries(t.por_categoria || {})) for (const [c, v] of Object.entries(cs)) if (v[ult]) cats.push([c, s, v[ult]]);
-    cats.sort((a, b) => b[2] - a[2]);
-    const v0 = serie[0].total, var_ = v0 ? (serie[serie.length - 1].total / v0 - 1) * 100 : null;
-    card.hidden = false;
-    card.innerHTML = `<h2>${esc(cfg.titulo)}</h2><p class="hint">${esc(cfg.texto)}</p>
-        <div class="clima-kpis"><div><b>${fmt(bruto / 1e6, 2)}</b><span>milhão de t CO₂e emitidas em ${ult}</span></div>
+    const soma = (o, a) => Object.values(o || {}).reduce((s, v) => s + ((v || {})[a] || 0), 0);
+    const anosDe = m => [...new Set(Object.values(m.emissao_por_setor).flatMap(v => Object.keys(v || {})))].map(Number).filter(a => a >= (cfg.ano_inicio || 2008)).sort();
+    const desenha = nome => {
+        const t = M[nome]; if (!t) return;
+        const anos = anosDe(t), ult = anos[anos.length - 1], bruto = soma(t.emissao_por_setor, ult), rem = soma(t.remocao_por_setor, ult), liq = bruto + rem, pc = t.populacao ? bruto / t.populacao : null;
+        const totPR = nomes.reduce((a, n) => a + soma(M[n].emissao_por_setor, ult), 0);
+        const setores = Object.entries(t.emissao_por_setor).map(([n, v]) => [n, (v || {})[ult] || 0]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+        const serie = anos.map(a => ({ ano: a, total: +(soma(t.emissao_por_setor, a) / 1e3).toFixed(1) }));
+        const v0 = serie[0] ? serie[0].total : 0, var_ = v0 ? (serie[serie.length - 1].total / v0 - 1) * 100 : null;
+        const cats = Object.entries(t.categorias_ultimo_ano || {}).sort((a, b) => b[1] - a[1]).slice(0, 6);
+        const linhas = nomes.filter(n => M[n].regiao_imediata === t.regiao_imediata).map(n => { const m = M[n], e = Object.entries(m.emissao_por_setor).map(([k, v]) => [k, (v || {})[ult] || 0]), tot = e.reduce((a, [, v]) => a + v, 0), dom = e.sort((a, b) => b[1] - a[1])[0] || ['–', 0]; return { n, tot, pc: m.populacao ? tot / m.populacao : null, dom: dom[0], pd: tot ? dom[1] / tot * 100 : 0 }; }).sort((a, b) => b.tot - a.tot);
+        const totR = linhas.reduce((a, l) => a + l.tot, 0), porSetor = {}; linhas.forEach(l => Object.entries(M[l.n].emissao_por_setor).forEach(([k, v]) => porSetor[k] = (porSetor[k] || 0) + ((v || {})[ult] || 0)));
+        const ss = Object.entries(porSetor).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), nAgro = linhas.filter(l => /Agropec/.test(l.dom)).length;
+        const pos = linhas.findIndex(l => l.n === nome) + 1;
+        const curto = s => s.replace('Mudança de Uso da Terra e Floresta', 'Uso da terra').replace('Agropecuária', 'Agro');
+        const lin = (l, i) => `<tr${i >= 8 && l.n !== nome ? ' class="emi-mais" hidden' : ''}${l.n === nome ? ' class="emi-sel"' : ''}><td>${esc(l.n)}</td><td style="text-align:right">${fmt(l.tot / 1e3, 0)}</td><td style="text-align:right">${l.pc == null ? '–' : fmt(l.pc, 1)}</td><td><i class="emi-dot" style="background:${CORES[l.dom] || '#888'}"></i>${esc(curto(l.dom))}&nbsp;${fmt(l.pd, 0)}%</td></tr>`;
+        card.querySelector('.emi-corpo').innerHTML = `
+        <div class="clima-kpis"><div><b>${bruto >= 1e6 ? fmt(bruto / 1e6, 2) : fmt(bruto / 1e3, 0)}</b><span>${bruto >= 1e6 ? 'milhão de' : 'mil'} t CO₂e emitidas em ${ult}</span></div>
         ${pc ? `<div><b>${fmt(pc, 1)}</b><span>t CO₂e por habitante</span></div>` : ''}
         <div><b>${fmt(-rem / 1e3, 0)}</b><span>mil t removidas (vegetação)</span></div></div>
-        <h3>De onde vêm as emissões (${ult})</h3>${barra}
+        <h3>De onde vêm as emissões (${ult})</h3>
+        <div class="emi-barra">${setores.map(([n, v]) => `<span style="width:${(v / bruto * 100).toFixed(1)}%;background:${CORES[n] || '#888'}" title="${esc(n)}: ${fmt(v / bruto * 100, 0)}%"></span>`).join('')}</div>
+        <ul class="emi-leg">${setores.map(([n, v]) => `<li><i style="background:${CORES[n] || '#888'}"></i>${esc(n)} <b>${fmt(v / bruto * 100, 0)}%</b> <span class="hint">${fmt(v / 1e3, 0)} mil t</span></li>`).join('')}</ul>
         <h3>Evolução das emissões brutas (mil t CO₂e)</h3>${svgSerie(serie, 'total', { cor: '#ef6c00', altura: 110, unidade: ' mil t', tendencia: true })}
-        <p class="hint">${var_ != null ? `De ${serie[0].ano} a ${ult}: ${var_ >= 0 ? '+' : ''}${fmt(var_, 0)}%. ` : ''}Saldo líquido em ${ult}: ${fmt(liq / 1e6, 2)} milhão de t CO₂e${uf ? ` · ${fmt(bruto / soma(uf.emissao_por_setor, ult) * 100, 1)}% das emissões do ${esc(cfg.estado)}` : ''}.</p>
-        <h3>Principais fontes</h3><ol class="emi-top">${cats.slice(0, 6).map(([c, s, v]) => `<li>${esc(c)} <span class="hint">(${esc(s)})</span> <b>${fmt(v / 1e3, 0)} mil t</b></li>`).join('')}</ol>
-        ${(() => { if (!reg) return ''; const linhas = Object.entries(reg.municipios).map(([n, m]) => { const e = Object.entries(m.emissao_por_setor).map(([k, v]) => [k, v[ult] || 0]); const tot = e.reduce((a, [, v]) => a + v, 0); const dom = e.sort((a, b) => b[1] - a[1])[0] || ['–', 0]; return { n, tot, pc: m.populacao ? tot / m.populacao : null, dom: dom[0], pd: tot ? dom[1] / tot * 100 : 0 }; }).sort((a, b) => b.tot - a.tot);
-            const totR = linhas.reduce((a, l) => a + l.tot, 0), porSetor = {}; Object.values(reg.municipios).forEach(m => Object.entries(m.emissao_por_setor).forEach(([k, v]) => porSetor[k] = (porSetor[k] || 0) + (v[ult] || 0)));
-            const ss = Object.entries(porSetor).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), nAgro = linhas.filter(l => /Agropec/.test(l.dom)).length;
-            const lin = (l, i) => `<tr${i >= 8 ? ' class="emi-mais" hidden' : ''}><td>${esc(l.n)}</td><td style="text-align:right">${fmt(l.tot / 1e3, 0)}</td><td style="text-align:right">${l.pc == null ? '–' : fmt(l.pc, 1)}</td><td><i class="emi-dot" style="background:${CORES[l.dom] || '#888'}"></i>${esc(l.dom.replace('Mudança de Uso da Terra e Floresta', 'Uso da terra').replace('Agropecuária', 'Agro'))}&nbsp;${fmt(l.pd, 0)}%</td></tr>`;
-            return `<h3>Região imediata de ${esc(reg.regiao)} (${linhas.length} municípios)</h3>
-            <p class="hint">A região emitiu <b>${fmt(totR / 1e6, 2)} milhão de t CO₂e</b> em ${ult}. A agropecuária é o principal setor em <b>${nAgro} dos ${linhas.length}</b> municípios; nos maiores, pesa a energia (transportes).</p>
-            <div class="emi-barra">${ss.map(([k, v]) => `<span style="width:${(v / totR * 100).toFixed(1)}%;background:${CORES[k] || '#888'}" title="${esc(k)}: ${fmt(v / totR * 100, 0)}%"></span>`).join('')}</div>
-            <div class="emi-tab-wrap"><table class="emi-tab"><thead><tr><th>Município</th><th style="text-align:right">mil t</th><th style="text-align:right">t/hab</th><th>Setor principal</th></tr></thead><tbody>${linhas.map(lin).join('')}</tbody></table></div>
-            ${linhas.length > 8 ? '<button type="button" class="btn emi-ver">Ver todos os municípios</button>' : ''}
-            <p class="hint">t/hab: emissões brutas divididas pela população do Censo 2022. Municípios agrícolas pequenos têm valor por habitante alto porque as emissões da lavoura e do gado ficam no município, enquanto a população é pequena.</p>`; })()}
-        <p class="hint"><b>Estimativa, não inventário oficial.</b> Estimativas do SEEG (Observatório do Clima), coleção ${esc(j.colecao || '')}, em t CO₂e (GWP-AR6), dados de ${ult}. O inventário municipal oficial parte dessas estimativas e é refinado com dados locais (resíduos, energia elétrica, combustíveis e frota).</p>`;
+        <p class="hint">${var_ != null ? `De ${serie[0].ano} a ${ult}: ${var_ >= 0 ? '+' : ''}${fmt(var_, 0)}%. ` : ''}Saldo líquido em ${ult}: ${fmt(liq / 1e3, 0)} mil t CO₂e · ${fmt(bruto / totPR * 100, 1)}% das emissões do Paraná.</p>
+        <h3>Principais fontes</h3><ol class="emi-top">${cats.map(([c, v]) => `<li>${esc(c)} <b>${fmt(v / 1e3, 0)} mil t</b></li>`).join('')}</ol>
+        <h3>Região imediata de ${esc(t.regiao_imediata)} (${linhas.length} municípios)</h3>
+        <p class="hint">A região emitiu <b>${fmt(totR / 1e6, 2)} milhão de t CO₂e</b> em ${ult}. A agropecuária é o principal setor em <b>${nAgro} dos ${linhas.length}</b> municípios. ${esc(nome)} é o ${pos}º maior emissor da região.</p>
+        <div class="emi-barra">${ss.map(([k, v]) => `<span style="width:${(v / totR * 100).toFixed(1)}%;background:${CORES[k] || '#888'}" title="${esc(k)}: ${fmt(v / totR * 100, 0)}%"></span>`).join('')}</div>
+        <div class="emi-tab-wrap"><table class="emi-tab"><thead><tr><th>Município</th><th style="text-align:right">mil t</th><th style="text-align:right">t/hab</th><th>Setor principal</th></tr></thead><tbody>${linhas.map(lin).join('')}</tbody></table></div>
+        ${linhas.length > 8 ? '<button type="button" class="btn emi-ver">Ver todos os municípios</button>' : ''}
+        <p class="hint">t/hab: emissões brutas divididas pela população do Censo 2022. Municípios agrícolas pequenos têm valor por habitante alto porque as emissões da lavoura e do gado ficam no município, enquanto a população é pequena.</p>
+        <p class="hint"><b>Estimativa, não inventário oficial.</b> Estimativas do SEEG (Observatório do Clima), coleção ${esc(J.colecao || '')}, em t CO₂e (GWP-AR6), dados de ${ult}. O inventário municipal oficial parte dessas estimativas e é refinado com dados locais (resíduos, energia elétrica, combustíveis e frota).</p>`;
+    };
+    card.hidden = false;
+    card.innerHTML = `<h2>${esc(cfg.titulo)}</h2><p class="hint">${esc(cfg.texto)}</p>
+        <label class="emi-escolha">Município <select id="emiMun">${nomes.map(n => `<option${n === cfg.padrao ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label><div class="emi-corpo"></div>`;
+    card.querySelector('#emiMun').addEventListener('change', e => desenha(e.target.value));
+    desenha(M[cfg.padrao] ? cfg.padrao : nomes[0]);
 }
+
 document.addEventListener('click', e => { const b = e.target.closest('.emi-ver'); if (!b) return; const card = b.closest('.card'), mostrar = b.dataset.aberto !== '1'; card.querySelectorAll('.emi-mais').forEach(r => r.hidden = !mostrar); b.dataset.aberto = mostrar ? '1' : ''; b.textContent = mostrar ? 'Mostrar menos' : 'Ver todos os municípios'; });
 async function renderZarc() {
     const card = document.getElementById('cardZarc'), cfg = dadosGerais.painel_zarc;
