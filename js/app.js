@@ -1355,6 +1355,7 @@ async function renderArborizacao() {
     const card = document.getElementById('cardArborizacao'), cfg = dadosGerais.painel_arborizacao;
     if (!card || !cfg) return;
     let r; try { r = await (await fetch(cfg.resumo, { cache: 'no-cache' })).json(); } catch { return; }
+    let cz = null; try { if (cfg.censo) cz = await (await fetch(cfg.censo.resumo, { cache: 'no-cache' })).json(); } catch { }
     const t = r.totais, max = Math.max(...r.removidas, ...r.plantadas), mx = Math.max(...r.caidas_mes);
     const ms = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
     const mot = Object.entries(r.motivos).slice(0, 6), mm = Math.max(...mot.map(x => x[1]));
@@ -1374,8 +1375,17 @@ async function renderArborizacao() {
         <h3>Por que foram removidas</h3>
         <div class="soc-tipos">${mot.map(([k, v]) => `<div><span>${esc(k)}</span><i style="width:${Math.round(100 * v / mm)}%"></i><b>${fmt(v, 0)}</b></div>`).join('')}</div>
         <div class="soc-bts">${cfg.botoes.map(b => `<button type="button" class="soc-bt" data-c="${esc(b.camada)}">${esc(b.rotulo)}</button>`).join('')}</div>
-        <p class="hint">${esc(cfg.aviso)}</p>`;
-    const todas = cfg.botoes.map(b => b.camada);
+        <p class="hint">${esc(cfg.aviso)}</p>
+        ${cz ? `<h3>Árvores rua a rua (Censo 2022)</h3>
+        <div class="clima-kpis"><div><b>${fmt(cz.pct['Sem árvores'] + cz.pct['1 a 2 árvores'], 0)}%</b><span>dos trechos de rua sem árvore ou com 1–2</span></div>
+        <div><b>${fmt(cz.ruas_prio, 0)}</b><span>ruas para plantar primeiro (${fmt(cz.prioritarios, 0)} trechos)</span></div>
+        <div><b>${fmt(cz.onibus_sem_sombra, 0)}</b><span>trechos com ponto de ônibus sem sombra em área quente</span></div></div>
+        <div class="soc-tipos">${[['5 ou mais árvores', '#1a9850'], ['3 a 4 árvores', '#a6d96a'], ['1 a 2 árvores', '#fc8d59'], ['Sem árvores', '#d73027']].map(([k, c]) => `<div><span>${k}</span><i style="width:${Math.round(cz.pct[k] * 2)}%;background:${c}"></i><b>${fmt(cz.pct[k], 0)}%</b></div>`).join('')}</div>
+        <p class="hint">Bairros com mais trechos pouco arborizados: ${cz.bairros_menos_arborizados.map(([b, v]) => `${esc(b)} (${v}%)`).join(', ')}. Também: ${fmt(cz.sem_boca_de_lobo_area_baixa, 0)} trechos sem boca de lobo em setores com áreas baixas.</p>
+        <div class="soc-bts">${cfg.censo.botoes.map(b => `<button type="button" class="soc-bt" data-c="${esc(b.camada)}">${esc(b.rotulo)}</button>`).join('')}</div>
+        <p class="hint"><a href="${esc(cfg.censo.lista)}" target="_blank" rel="noopener">Baixar a lista de plantio prioritário por rua (planilha)</a></p>
+        <p class="hint">${esc(cfg.censo.aviso)}</p>` : ''}`;
+    const todas = [...cfg.botoes, ...((cfg.censo || {}).botoes || [])].map(b => b.camada);
     card.querySelectorAll('.soc-bt').forEach(b => b.addEventListener('click', () => {
         for (const outra of todas) if (outra !== b.dataset.c && opcionaisAtivas.has(outra)) document.querySelector(`.camada-row[data-id="${outra}"]`)?.click();
         const bt = document.querySelector(`.camada-row[data-id="${b.dataset.c}"]`);

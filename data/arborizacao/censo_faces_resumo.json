@@ -1,0 +1,36 @@
+{
+ "faces": 23557,
+ "pct": {
+  "5 ou mais árvores": 46.1,
+  "1 a 2 árvores": 22.8,
+  "3 a 4 árvores": 18.7,
+  "Sem árvores": 12.3
+ },
+ "prioritarios": 3384,
+ "prio_sem": 1043,
+ "onibus_sem_sombra": 1243,
+ "sem_boca_de_lobo_area_baixa": 1193,
+ "bairros_menos_arborizados": [
+  [
+   "Pacaembú",
+   49
+  ],
+  [
+   "Interlagos",
+   47
+  ],
+  [
+   "Fraternidade",
+   47
+  ],
+  [
+   "Parque das Indústrias",
+   45
+  ],
+  [
+   "Versalhes",
+   45
+  ]
+ ],
+ "ruas_prio": 1117
+}
