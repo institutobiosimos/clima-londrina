@@ -1382,6 +1382,7 @@ async function renderArborizacao() {
         <div><b>${fmt(cz.onibus_sem_sombra, 0)}</b><span>trechos com ponto de ônibus sem sombra em área quente</span></div></div>
         <div class="soc-tipos">${[['5 ou mais árvores', '#1a9850'], ['3 a 4 árvores', '#a6d96a'], ['1 a 2 árvores', '#fc8d59'], ['Sem árvores', '#d73027']].map(([k, c]) => `<div><span>${k}</span><i style="width:${Math.round(cz.pct[k] * 2)}%;background:${c}"></i><b>${fmt(cz.pct[k], 0)}%</b></div>`).join('')}</div>
         <p class="hint">Bairros com mais trechos pouco arborizados: ${cz.bairros_menos_arborizados.map(([b, v]) => `${esc(b)} (${v}%)`).join(', ')}. Também: ${fmt(cz.sem_boca_de_lobo_area_baixa, 0)} trechos sem boca de lobo em setores com áreas baixas.</p>
+        ${cz.prio_conferir != null ? `<p class="hint"><b>Conferência por satélite:</b> dos ${fmt(cz.prioritarios, 0)} trechos de plantio prioritário, ${fmt(cz.prio_conferir, 0)} têm muito verde ao redor (provável quintal, terreno vago ou fundo de vale) e devem ser conferidos em campo antes de entrar no plano; ${fmt(cz.prio_confirmados, 0)} têm entorno pouco verde.</p>` : ''}
         <div class="soc-bts">${cfg.censo.botoes.map(b => `<button type="button" class="soc-bt" data-c="${esc(b.camada)}">${esc(b.rotulo)}</button>`).join('')}</div>
         <p class="hint"><a href="${esc(cfg.censo.lista)}" target="_blank" rel="noopener">Baixar a lista de plantio prioritário por rua (planilha)</a></p>
         <p class="hint">${esc(cfg.censo.aviso)}</p>` : ''}`;

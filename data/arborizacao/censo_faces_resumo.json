@@ -32,5 +32,18 @@
    45
   ]
  ],
- "ruas_prio": 1117
+ "ruas_prio": 1117,
+ "conferencia_prioritarios": {
+  "Entorno pouco verde no satélite": 3005,
+  "Verde moderado ao redor": 329,
+  "Muito verde ao redor: provável quintal, terreno vago ou fundo de vale – conferir em campo": 50
+ },
+ "conferencia_pouco_arborizados": {
+  "Entorno pouco verde no satélite": 6105,
+  "Verde moderado ao redor": 1536,
+  "Muito verde ao redor: provável quintal, terreno vago ou fundo de vale – conferir em campo": 509,
+  "Sem imagem": 139
+ },
+ "prio_confirmados": 3005,
+ "prio_conferir": 50
 }

@@ -719,7 +719,9 @@
     "Rua",
     "Bairro",
     "Árvores no trecho",
-    "Prioridade climática"
+    "Prioridade climática",
+    "Verde ao redor (NDVI)",
+    "Conferência por satélite"
    ],
    "legenda_itens": [
     {
@@ -739,7 +741,7 @@
      "cor": "#1a9850"
     }
    ],
-   "fonte": "IBGE – Censo Demográfico 2022, Pesquisa Urbanística do Entorno dos Domicílios por face de quadra (divulgação experimental, dez/2026). Setores selecionados; referência 2022. Contagem de árvores no trecho, não mede copa nem sombra."
+   "fonte": "IBGE – Censo Demográfico 2022, Pesquisa Urbanística do Entorno dos Domicílios por face de quadra (divulgação experimental, dez/2026). Setores selecionados; referência 2022. Contagem de árvores no trecho, não mede copa nem sombra. Conferência: NDVI Landsat (verões 2023–2026), média num raio de ~12 m do trecho; o satélite (30 m) não distingue árvore de calçada, serve para achar trechos com muito verde ao redor."
   },
   {
    "id": "arb-plantio-trecho",
@@ -763,7 +765,9 @@
     "Diferença para a média urbana (°C)",
     "Calçada",
     "Ponto de ônibus",
-    "Moradores no trecho"
+    "Moradores no trecho",
+    "Verde ao redor (NDVI)",
+    "Conferência por satélite"
    ],
    "legenda_itens": [
     {
@@ -775,7 +779,7 @@
      "cor": "#ef6c00"
     }
    ],
-   "fonte": "IBGE – Censo Demográfico 2022, Pesquisa Urbanística do Entorno dos Domicílios por face de quadra (divulgação experimental, dez/2026). Setores selecionados; referência 2022. Contagem de árvores no trecho, não mede copa nem sombra. Cruzado com o índice de prioridade climática Biosimos."
+   "fonte": "IBGE – Censo Demográfico 2022, Pesquisa Urbanística do Entorno dos Domicílios por face de quadra (divulgação experimental, dez/2026). Setores selecionados; referência 2022. Contagem de árvores no trecho, não mede copa nem sombra. Cruzado com o índice de prioridade climática Biosimos. Conferência: NDVI Landsat (verões 2023–2026), média num raio de ~12 m do trecho; o satélite (30 m) não distingue árvore de calçada, serve para achar trechos com muito verde ao redor."
   },
   {
    "id": "arb-onibus-sombra",
